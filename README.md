@@ -14,9 +14,13 @@ The 3 sites are **one Node.js app** answering on 3 domains. It changes its theme
 
 **How they run:** Node 20 + Express + EJS. systemd service `csassignmenthelp` on port 3000 as user `deploy`, nginx proxy per domain, Let's Encrypt certificates (expire 10 Mar 2027, auto-renewed). No database, no cron, no env or secret files, no git.
 
-**Fixed in this copy (12 Dec 2026, not yet deployed to the server):** the review-form XSS, review spam limits (3 per IP per hour, 500 stored max), security headers, app now listens on 127.0.0.1 only, and `npm audit` is clean (Express 4.22.3). To deploy: upload `shared-app/` (minus `node_modules`, `data`, `secrets`), run `npm ci --omit=dev`, copy the updated `deploy/csassignmenthelp.service`, then `systemctl daemon-reload && systemctl restart csassignmenthelp`.
+**Fixed (deployed 12 Dec 2026):** the review-form XSS, review spam limits (3 per IP per hour, 500 stored max), security headers, app now listens on 127.0.0.1 only, and `npm audit` is clean (Express 4.22.3). To deploy: upload `shared-app/` (minus `node_modules`, `data`, `secrets`), run `npm ci --omit=dev`, copy the updated `deploy/csassignmenthelp.service`, then `systemctl daemon-reload && systemctl restart csassignmenthelp`.
 
-**Admin panel (12 Dec 2026, not yet deployed):** `/admin` on every domain, backed by PostgreSQL. It has orders (from the new `/get-a-quote/` form or added by hand), leads, first-party analytics with each visitor's journey, Google Search Console for our 3 domains, review moderation, a content and contact editor, admin users and an audit log. Setup, features and recovery: [shared-app/ADMIN.md](shared-app/ADMIN.md).
+**Admin panel (deployed 12 Dec 2026):** `/admin` on every domain, backed by PostgreSQL. It has orders (from the new `/get-a-quote/` form or added by hand), leads, first-party analytics with each visitor's journey, Google Search Console for our 3 domains, review moderation, a content and contact editor, admin users and an audit log. Setup, features and recovery: [shared-app/ADMIN.md](shared-app/ADMIN.md).
+
+**On the server now:** PostgreSQL database `csassignmenthelp` (role `csah`, no access to TS Minicab's databases), settings in `/etc/csassignmenthelp.env` (root only), Search Console key in `/etc/csassignmenthelp-gsc.json`, app listening on 127.0.0.1:3000 only, nginx accepts uploads up to 130 MB. Rollback: the previous app is kept in `/var/www/csassignmenthelp-prev-20261212-154736`, and a full backup is in `/root/backups/csassignmenthelp-20261212-154555.tar.gz`.
+
+**Deploying an update:** `git archive` the `shared-app` folder, extract it to a new folder on the server, copy `data/` across, run `npm ci --omit=dev --cache /tmp/npm-cache-csah` as `deploy`, swap the folders and `systemctl restart csassignmenthelp`.
 
 **Top issues found on the server** (details in [shared-app/REVIEW.md](shared-app/REVIEW.md)):
 1. Stored XSS: the public review form's text is written unescaped into a `<script>` block on the home page.
