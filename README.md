@@ -16,6 +16,8 @@ The 3 sites are **one Node.js app** answering on 3 domains. It changes its theme
 
 **Fixed in this copy (12 Dec 2026, not yet deployed to the server):** the review-form XSS, review spam limits (3 per IP per hour, 500 stored max), security headers, app now listens on 127.0.0.1 only, and `npm audit` is clean (Express 4.22.3). To deploy: upload `shared-app/` (minus `node_modules`, `data`, `secrets`), run `npm ci --omit=dev`, copy the updated `deploy/csassignmenthelp.service`, then `systemctl daemon-reload && systemctl restart csassignmenthelp`.
 
+**Admin panel (step 2, 12 Dec 2026, not yet deployed):** `/admin` on every domain, backed by PostgreSQL. Password + required 2FA, account lockout, audit log, admin users with owner/staff roles. Setup and recovery: [shared-app/ADMIN.md](shared-app/ADMIN.md).
+
 **Top issues found on the server** (details in [shared-app/REVIEW.md](shared-app/REVIEW.md)):
 1. Stored XSS: the public review form's text is written unescaped into a `<script>` block on the home page.
 2. Reviews are published without moderation or rate limits, so spam can reach the home page and Google's review data.
@@ -28,7 +30,7 @@ The 3 sites are **one Node.js app** answering on 3 domains. It changes its theme
 sarfaraz_websites/
 ├── README.md                ← this file
 ├── .gitignore               ← keeps secrets/ and node_modules/ out of git
-├── shared-app/              ← the code (no node_modules) + REVIEW.md
+├── shared-app/              ← the code (no node_modules) + REVIEW.md + ADMIN.md
 │   ├── deploy/csassignmenthelp.service
 │   └── secrets/             ← gitignored: reviews.json (visitor names)
 ├── csassignmenthelp.com/    ← REVIEW.md + server-config/nginx-*.conf

@@ -1,0 +1,13 @@
+<%- include('partials/top', { title: 'Sign in', bare: true }) %>
+<section class="card narrow">
+  <h1>Admin sign in</h1>
+  <p class="muted"><%= site.domain %></p>
+  <% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/admin/login" autocomplete="on">
+    <input type="hidden" name="next" value="<%= next %>">
+    <label>Email<input type="email" name="email" value="<%= email %>" required autofocus autocomplete="username"></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit" class="primary">Sign in</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

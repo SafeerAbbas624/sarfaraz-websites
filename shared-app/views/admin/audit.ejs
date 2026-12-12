@@ -1,0 +1,24 @@
+<%- include('partials/top', { title: 'Audit log' }) %>
+<div class="head">
+  <h1>Audit log</h1>
+  <p class="muted">Every sign-in, failed attempt and admin action. <%= total %> entries match.</p>
+</div>
+<form method="get" action="/admin/audit" class="filters">
+  <select name="action">
+    <option value="">All actions</option>
+    <% actionGroups.forEach(function (a) { %><option value="<%= a %>." <%= action === a + '.' ? 'selected' : '' %>><%= a %></option><% }) %>
+  </select>
+  <input type="search" name="q" value="<%= q %>" placeholder="Search email, IP, details">
+  <button type="submit">Filter</button>
+  <% if (action || q) { %><a href="/admin/audit">Clear</a><% } %>
+</form>
+<section class="card flush">
+  <%- include('partials/audit-table', { entries: entries, compact: false }) %>
+</section>
+<nav class="pager">
+  <% var qs = (action ? '&action=' + encodeURIComponent(action) : '') + (q ? '&q=' + encodeURIComponent(q) : ''); %>
+  <% if (page > 1) { %><a href="/admin/audit?page=<%= page - 1 %><%= qs %>">← Newer</a><% } %>
+  <span>Page <%= page %></span>
+  <% if (hasNext) { %><a href="/admin/audit?page=<%= page + 1 %><%= qs %>">Older →</a><% } %>
+</nav>
+<%- include('partials/bottom') %>

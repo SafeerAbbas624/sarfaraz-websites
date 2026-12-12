@@ -1,16 +1,25 @@
 {
   "name": "csassignmenthelp-sites",
   "version": "1.0.0",
-  "description": "Multi-tenant Node.js site serving csassignmenthelp.com and csassignmenthelp.tech",
+  "description": "Multi-tenant Node.js site serving csassignmenthelp.com, csassignmenthelp.tech and myassignmentshub.com, with an admin panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node --env-file=.env server.js",
+    "admin:create": "node --env-file=.env scripts/create-admin.js",
+    "admin:reset": "node --env-file=.env scripts/reset-admin.js",
+    "db:local": "node scripts/local-db.js"
   },
   "dependencies": {
     "compression": "^1.7.4",
     "ejs": "^3.1.10",
     "express": "^4.22.3",
-    "mammoth": "^1.12.1"
+    "mammoth": "^1.12.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.3"
   }
 }

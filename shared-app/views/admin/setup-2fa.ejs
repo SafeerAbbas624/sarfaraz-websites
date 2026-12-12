@@ -1,0 +1,25 @@
+<%- include('partials/top', { title: 'Set up two-factor sign-in', bare: true }) %>
+<section class="card">
+  <p class="step">Required step</p>
+  <h1>Set up two-factor sign-in</h1>
+  <p class="muted">Every admin account needs a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy) as well as the password.</p>
+  <% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
+  <div class="mfa-setup">
+    <div class="qr"><%- qrSvg %></div>
+    <ol>
+      <li>In your authenticator app, add an account and scan this QR code.</li>
+      <li>Can't scan? Type this key instead:<br><code class="key"><%= secret %></code></li>
+      <li>Enter the 6-digit code the app shows:</li>
+    </ol>
+  </div>
+  <form method="post" action="/admin/setup-2fa" class="inline">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Code<input name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus></label>
+    <button type="submit" class="primary">Turn on two-factor</button>
+  </form>
+  <form method="post" action="/admin/logout" class="below">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="link">Sign out</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

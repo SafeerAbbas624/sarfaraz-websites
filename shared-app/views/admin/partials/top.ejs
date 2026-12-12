@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Admin · <%= site.domain %></title>
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="<%= typeof bare !== 'undefined' && bare ? 'bare' : '' %>">
+<% var showNav = typeof admin !== 'undefined' && admin && (admin.mfa_passed) && !admin.must_change_password; %>
+<% if (showNav) { %>
+<header class="topbar">
+  <a class="brand" href="/admin">CSAH <span>Admin</span></a>
+  <nav>
+    <a href="/admin" class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'on' : '' %>">Dashboard</a>
+    <% if (admin.role === 'owner') { %><a href="/admin/users" class="<%= typeof active !== 'undefined' && active === 'users' ? 'on' : '' %>">Admins</a><% } %>
+    <a href="/admin/audit" class="<%= typeof active !== 'undefined' && active === 'audit' ? 'on' : '' %>">Audit log</a>
+    <a href="/admin/security" class="<%= typeof active !== 'undefined' && active === 'security' ? 'on' : '' %>">My account</a>
+  </nav>
+  <form method="post" action="/admin/logout" class="logout">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <span class="who"><%= admin.name || admin.email %> · <%= admin.role %></span>
+    <button type="submit" class="link">Sign out</button>
+  </form>
+</header>
+<% } %>
+<main class="<%= showNav ? 'page' : 'center' %>">

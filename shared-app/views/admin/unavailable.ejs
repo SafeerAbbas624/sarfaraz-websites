@@ -1,0 +1,7 @@
+<%- include('partials/top', { title: 'Admin unavailable', bare: true }) %>
+<section class="card narrow">
+  <h1>Admin is not available</h1>
+  <p class="muted"><%= reason %></p>
+  <p class="muted">The public sites are not affected. See shared-app/ADMIN.md for setup.</p>
+</section>
+<%- include('partials/bottom') %>

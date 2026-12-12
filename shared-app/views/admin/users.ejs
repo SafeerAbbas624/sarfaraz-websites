@@ -1,0 +1,52 @@
+<%- include('partials/top', { title: 'Admins' }) %>
+<div class="head">
+  <h1>Admins</h1>
+  <p class="muted">People who can sign in to this panel. New admins must change their password and set up two-factor on first sign-in.</p>
+</div>
+<% if (ok) { %><p class="alert ok">Done: <%= ok.replace('-', ' ') %>.</p><% } %>
+<% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
+<section class="card flush">
+  <table>
+    <thead><tr><th>Admin</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
+    <tbody>
+    <% users.forEach(function (u) { var locked = u.locked_until && new Date(u.locked_until) > new Date(); var self = u.id === admin.user_id; %>
+      <tr>
+        <td><strong><%= u.name || '—' %></strong><br><span class="meta"><%= u.email %></span></td>
+        <td><%= u.role %></td>
+        <td>
+          <% if (u.disabled) { %><span class="pill off">Disabled</span><% } else if (locked) { %><span class="pill warn">Locked</span><% } else { %><span class="pill on">Active</span><% } %>
+          <% if (!u.totp_enabled) { %><span class="pill">2FA not set</span><% } %>
+          <% if (u.must_change_password) { %><span class="pill">Temp password</span><% } %>
+        </td>
+        <td class="nowrap"><%= u.last_login_at ? fmt(u.last_login_at) : 'Never' %><br><span class="meta"><%= u.last_login_ip || '' %></span></td>
+        <td class="actions">
+          <% function act(name, label) { %><form method="post" action="/admin/users/<%= u.id %>/<%= name %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="small"><%= label %></button></form><% } %>
+          <% if (locked) act('unlock', 'Unlock'); %>
+          <% if (!self) { %>
+            <% if (u.totp_enabled) act('reset-2fa', 'Reset 2FA'); %>
+            <% if (u.disabled) { act('enable', 'Enable'); } else { act('disable', 'Disable'); } %>
+          <% } else { %><span class="meta">You</span><% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<section class="card narrow-left">
+  <h2>Add an admin</h2>
+  <form method="post" action="/admin/users" class="grid-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Name<input name="name" value="<%= form.name || '' %>" maxlength="100"></label>
+    <label>Email<input type="email" name="email" value="<%= form.email || '' %>" required></label>
+    <label>Role
+      <select name="role">
+        <option value="staff" <%= form.role !== 'owner' ? 'selected' : '' %>>Staff: can view and act, cannot manage admins</option>
+        <option value="owner" <%= form.role === 'owner' ? 'selected' : '' %>>Owner: full control</option>
+      </select>
+    </label>
+    <label>Temporary password <small>(12+ characters, send it to them privately)</small><input type="text" name="password" minlength="12" required autocomplete="off"></label>
+    <button type="submit" class="primary">Add admin</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

@@ -1,0 +1,17 @@
+<%- include('partials/top', { title: 'Two-factor code', bare: true }) %>
+<section class="card narrow">
+  <h1>Enter your code</h1>
+  <p class="muted">Open your authenticator app and enter the 6-digit code for this account.</p>
+  <% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/admin/2fa">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <label>Code<input name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus></label>
+    <button type="submit" class="primary">Verify</button>
+  </form>
+  <form method="post" action="/admin/logout" class="below">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="link">Cancel and sign out</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

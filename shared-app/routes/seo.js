@@ -20,7 +20,7 @@ router.get('/sitemap.xml', (req, res) => {
 
 router.get('/robots.txt', (req, res) => {
   const site = res.locals.site;
-  const body = `User-agent: *\nAllow: /\n\nSitemap: ${site.baseUrl}/sitemap.xml\n`;
+  const body = `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${site.baseUrl}/sitemap.xml\n`;
   res.type('text/plain').send(body);
 });
 

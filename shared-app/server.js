@@ -8,6 +8,9 @@ const pageRoutes = require('./routes/pages');
 const samplesRoutes = require('./routes/samples');
 const reviewsRoutes = require('./routes/reviews');
 const subjectRoutes = require('./routes/subjects');
+const adminRoutes = require('./routes/admin');
+const db = require('./lib/db');
+const auth = require('./lib/auth');
 
 const app = express();
 
@@ -40,6 +43,7 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(siteResolver);
 
+app.use('/admin', adminRoutes);
 app.use(seoRoutes);
 app.use(pageRoutes);
 app.use(samplesRoutes);
@@ -51,10 +55,33 @@ app.use((req, res) => {
   res.type('text/plain').send('404 — page not found. Head back to the homepage: /');
 });
 
+// Last-resort error handler: log it, show a plain page, never leak details.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error('[app] error on', req.method, req.originalUrl, err);
+  res.status(500).type('text/plain').send('500 — something went wrong. Please try again.');
+});
+
 const PORT = process.env.PORT || 3000;
 // Listen on localhost only: nginx proxies to 127.0.0.1:3000, so nothing else
 // needs to reach the app directly. Set HOST=0.0.0.0 to override.
 const HOST = process.env.HOST || '127.0.0.1';
-app.listen(PORT, HOST, () => {
-  console.log(`csassignmenthelp-sites listening on http://${HOST}:${PORT}`);
-});
+
+async function start() {
+  // The public sites must keep working even if the database is down, so a
+  // database failure only disables /admin.
+  try {
+    if (await db.init()) {
+      await auth.purgeExpiredSessions();
+      setInterval(() => auth.purgeExpiredSessions().catch(() => {}), 60 * 60 * 1000).unref();
+      console.log('[db] connected, admin panel enabled');
+    }
+  } catch (err) {
+    console.error('[db] could not start, admin panel disabled:', err.message);
+  }
+  app.listen(PORT, HOST, () => {
+    console.log(`csassignmenthelp-sites listening on http://${HOST}:${PORT}`);
+  });
+}
+
+start();

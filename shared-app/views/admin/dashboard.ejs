@@ -1,0 +1,47 @@
+<%- include('partials/top', { title: 'Dashboard' }) %>
+<div class="head">
+  <h1>Dashboard</h1>
+  <p class="muted">All three sites. Visitor tracking, leads and orders come in the next steps.</p>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="n"><%= totalReviews %></span><span class="l">Reviews (all sites)</span></div>
+  <div class="stat"><span class="n"><%= counts.admins %></span><span class="l">Active admin accounts</span></div>
+  <div class="stat"><span class="n"><%= counts.sessions %></span><span class="l">Signed-in sessions</span></div>
+  <div class="stat <%= counts.failed_24h ? 'warn' : '' %>"><span class="n"><%= counts.failed_24h %></span><span class="l">Failed sign-ins, last 24 h</span></div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Sites</h2>
+    <table>
+      <thead><tr><th>Domain</th><th>Theme</th><th class="num">Reviews</th><th class="num">Avg rating</th></tr></thead>
+      <tbody>
+      <% perSite.forEach(function (s) { %>
+        <tr><td><a href="https://<%= s.domain %>/" target="_blank" rel="noopener"><%= s.domain %></a></td><td><%= s.theme %></td><td class="num"><%= s.reviews %></td><td class="num"><%= s.avg == null ? '—' : s.avg.toFixed(1) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Latest reviews</h2>
+    <% if (!latestReviews.length) { %><p class="muted">No reviews yet.</p><% } %>
+    <ul class="list">
+    <% latestReviews.forEach(function (r) { %>
+      <li>
+        <div class="row"><strong><%= r.name || 'Anonymous' %></strong><span class="stars"><%= '★'.repeat(r.rating || 0) %></span></div>
+        <p class="clip"><%= r.review %></p>
+        <p class="meta"><%= r.domain %> · <%= fmt(r.submittedAt) %></p>
+      </li>
+    <% }) %>
+    </ul>
+    <p class="meta">Moderation (approve, hide, reply) arrives in step 3.</p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="row"><h2>Recent admin activity</h2><a href="/admin/audit">Full audit log →</a></div>
+  <%- include('partials/audit-table', { entries: activity, compact: true }) %>
+</section>
+<%- include('partials/bottom') %>

@@ -9,6 +9,8 @@ ExecStart=/usr/bin/node server.js
 Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=HOST=127.0.0.1
+# DATABASE_URL and ADMIN_ENCRYPTION_KEY (see .env.example)
+EnvironmentFile=-/etc/csassignmenthelp.env
 Restart=always
 RestartSec=3
 User=deploy
