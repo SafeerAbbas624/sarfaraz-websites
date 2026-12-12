@@ -36,6 +36,6 @@
 
 <% if (typeof jsonLd !== 'undefined' && jsonLd && jsonLd.length) { %>
 <% jsonLd.forEach(function(block) { %>
-<script type="application/ld+json"><%- JSON.stringify(block) %></script>
+<script type="application/ld+json"><%- JSON.stringify(block).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") %></script>
 <% }) %>
 <% } %>

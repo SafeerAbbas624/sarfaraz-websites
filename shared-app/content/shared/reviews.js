@@ -14,10 +14,21 @@ function readReviews() {
   }
 }
 
+// Hard cap on stored reviews so a spam run cannot fill the disk or the page.
+const MAX_STORED_REVIEWS = 500;
+
+function countReviews() {
+  return readReviews().length;
+}
+
 function appendReview(entry) {
   const reviews = readReviews();
   reviews.push(entry);
-  fs.writeFileSync(REVIEWS_FILE, JSON.stringify(reviews, null, 2));
+  // Write to a temp file then rename, so a crash mid-write cannot corrupt reviews.json.
+  fs.mkdirSync(path.dirname(REVIEWS_FILE), { recursive: true });
+  const tmp = `${REVIEWS_FILE}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(reviews, null, 2));
+  fs.renameSync(tmp, REVIEWS_FILE);
 }
 
 // Submitted reviews for this domain (newest first), followed by the seed
@@ -39,4 +50,4 @@ function getHomeTestimonials(site, seedTestimonials) {
   return submitted.concat(seed);
 }
 
-module.exports = { readReviews, appendReview, getHomeTestimonials };
+module.exports = { readReviews, appendReview, countReviews, getHomeTestimonials, MAX_STORED_REVIEWS };

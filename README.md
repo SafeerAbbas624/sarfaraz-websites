@@ -14,7 +14,9 @@ The 3 sites are **one Node.js app** answering on 3 domains. It changes its theme
 
 **How they run:** Node 20 + Express + EJS. systemd service `csassignmenthelp` on port 3000 as user `deploy`, nginx proxy per domain, Let's Encrypt certificates (expire 10 Mar 2027, auto-renewed). No database, no cron, no env or secret files, no git.
 
-**Top issues** (details in [shared-app/REVIEW.md](shared-app/REVIEW.md)):
+**Fixed in this copy (12 Dec 2026, not yet deployed to the server):** the review-form XSS, review spam limits (3 per IP per hour, 500 stored max), security headers, app now listens on 127.0.0.1 only, and `npm audit` is clean (Express 4.22.3). To deploy: upload `shared-app/` (minus `node_modules`, `data`, `secrets`), run `npm ci --omit=dev`, copy the updated `deploy/csassignmenthelp.service`, then `systemctl daemon-reload && systemctl restart csassignmenthelp`.
+
+**Top issues found on the server** (details in [shared-app/REVIEW.md](shared-app/REVIEW.md)):
 1. Stored XSS: the public review form's text is written unescaped into a `<script>` block on the home page.
 2. Reviews are published without moderation or rate limits, so spam can reach the home page and Google's review data.
 3. `npm audit`: 6 vulnerable packages (`npm audit fix` clears them).

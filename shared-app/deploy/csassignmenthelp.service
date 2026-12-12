@@ -8,6 +8,7 @@ WorkingDirectory=/var/www/csassignmenthelp
 ExecStart=/usr/bin/node server.js
 Environment=NODE_ENV=production
 Environment=PORT=3000
+Environment=HOST=127.0.0.1
 Restart=always
 RestartSec=3
 User=deploy
