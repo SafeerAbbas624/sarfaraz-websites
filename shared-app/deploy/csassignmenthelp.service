@@ -1,0 +1,24 @@
+[Unit]
+Description=CS Assignment Help sites (csassignmenthelp.com + csassignmenthelp.tech + myassignmentshub.com)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/csassignmenthelp
+ExecStart=/usr/bin/node server.js
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Restart=always
+RestartSec=3
+User=deploy
+Group=deploy
+
+# Security hardening: dedicated unprivileged user, read-only filesystem
+# except the data directory the review form needs to write to.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/csassignmenthelp/data
+
+[Install]
+WantedBy=multi-user.target

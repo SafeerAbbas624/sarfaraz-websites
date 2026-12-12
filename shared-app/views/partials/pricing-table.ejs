@@ -1,0 +1,15 @@
+<div class="pricing-grid">
+  <% tiers.forEach(function(t) { %>
+    <div class="pricing-card <%= t.highlighted ? 'highlighted' : '' %>">
+      <% if (t.highlighted) { %><span class="pricing-badge">Most Popular</span><% } %>
+      <h3><%= t.name %></h3>
+      <p class="pricing-tagline"><%= t.tagline %></p>
+      <p class="pricing-delivery"><%= t.delivery %></p>
+      <p class="pricing-revisions"><%= t.revisions %></p>
+      <ul class="pricing-features">
+        <% t.features.forEach(function(f) { %><li><%= f %></li><% }) %>
+      </ul>
+      <a class="btn <%= t.highlighted ? 'btn-primary' : 'btn-outline' %>" href="<%= site.contact.whatsappLink('Hi! I want a quote for the ' + t.name + ' package.') %>" target="_blank" rel="noopener">Get This Quote</a>
+    </div>
+  <% }) %>
+</div>

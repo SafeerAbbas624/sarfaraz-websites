@@ -1,0 +1,16 @@
+{
+  "name": "csassignmenthelp-sites",
+  "version": "1.0.0",
+  "description": "Multi-tenant Node.js site serving csassignmenthelp.com and csassignmenthelp.tech",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "mammoth": "^1.12.1"
+  }
+}

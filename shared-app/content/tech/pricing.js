@@ -1,0 +1,50 @@
+module.exports = {
+  metaTitle: 'Pricing | CS Assignment Help',
+  metaDescription: 'Transparent, considered pricing for academic computer science support. Three packages, clearly explained, with a full quotation before any commitment.',
+  hero: {
+    headline: 'Considered, Transparent Pricing',
+    sub: 'No undisclosed charges. A tailored quotation is available within minutes, or use the packages below as a guide.',
+  },
+  tiers: [
+    {
+      name: 'Foundation',
+      tagline: 'For coursework with a comfortable timeline',
+      delivery: '72-hour delivery',
+      revisions: '1 revision included',
+      features: ['Well-documented submission', 'Standard formats (PDF/DOCX)', 'Email and WhatsApp support'],
+      highlighted: false,
+    },
+    {
+      name: 'Advanced',
+      tagline: 'Our most requested package',
+      delivery: '48-hour delivery',
+      revisions: '2 revisions included',
+      features: ['Diagrams and illustrative screenshots', 'Priority correspondence', 'Multiple formats (PDF, DOCX, source)'],
+      highlighted: true,
+    },
+    {
+      name: 'Distinction',
+      tagline: 'For demanding deadlines or advanced topics',
+      delivery: '24-hour delivery',
+      revisions: 'Unlimited revisions',
+      features: ['Recorded walkthrough included', 'Originality report on request', 'Specialist/advanced topic tutors', 'All formats plus presentation materials'],
+      highlighted: false,
+    },
+  ],
+  factorsIntro: 'Factors considered in your quotation',
+  factors: [
+    'Delivery timeframe — 24 to 72 hours',
+    'Scope and complexity of the assignment',
+    'Discipline — standard or specialist subject matter',
+    'Level of support required',
+    'Requested deliverable formats',
+  ],
+  guaranteesIntro: 'What is always included',
+  guarantees: [
+    'Work composed specifically for your brief',
+    'Refinements provided within scope until you are satisfied',
+    'Delivery to the timeline confirmed in your quotation',
+    'Complete confidentiality regarding your identity and coursework',
+  ],
+  cta: { headline: 'Receive a precise quotation', sub: 'Share your brief on WhatsApp and we will price it accurately, without relying on a generic table.' },
+};

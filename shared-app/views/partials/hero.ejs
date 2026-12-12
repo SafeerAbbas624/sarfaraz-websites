@@ -1,0 +1,18 @@
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <% if (typeof heroEyebrow !== 'undefined' && heroEyebrow) { %>
+        <p class="eyebrow"><%= heroEyebrow %></p>
+      <% } %>
+      <h1><%= heroHeadline %></h1>
+      <p class="hero-sub"><%= heroSub %></p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="<%= site.contact.whatsappLink(ctaMessage || 'Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener"><%= ctaText %></a>
+        <a class="btn btn-outline btn-lg" href="/contact/"><%= ctaSecondary %></a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img src="/img/hero-<%= site.theme %>.svg" alt="Illustration showing a finished computer science assignment ready for on-time delivery" width="480" height="420" loading="eager">
+    </div>
+  </div>
+</section>

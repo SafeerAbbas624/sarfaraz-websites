@@ -1,0 +1,10 @@
+<section class="stats-section">
+  <div class="container stats-grid">
+    <% stats.forEach(function(s) { %>
+      <div class="stat-card">
+        <span class="stat-value"><%= s.value %></span>
+        <span class="stat-label"><%= s.label %></span>
+      </div>
+    <% }) %>
+  </div>
+</section>

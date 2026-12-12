@@ -1,0 +1,13 @@
+<section class="faq-section">
+  <div class="container">
+    <h2 class="section-heading"><%= typeof faqIntro !== 'undefined' && faqIntro ? faqIntro : 'Frequently Asked Questions' %></h2>
+    <div class="faq-list">
+      <% faqs.forEach(function(f, i) { %>
+        <details class="faq-item" <%= i === 0 ? 'open' : '' %>>
+          <summary><%= f.q %></summary>
+          <p><%= f.a %></p>
+        </details>
+      <% }) %>
+    </div>
+  </div>
+</section>

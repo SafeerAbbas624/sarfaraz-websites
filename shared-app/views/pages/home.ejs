@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: null, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %>">
+<%- include('../partials/header') %>
+
+<main>
+  <%- include('../partials/hero', {
+    heroEyebrow: page.hero.eyebrow,
+    heroHeadline: page.hero.headline,
+    heroSub: page.hero.sub,
+    ctaText: page.hero.ctaText,
+    ctaSecondary: page.hero.ctaSecondary,
+    ctaMessage: 'Hi! I need help with a CS assignment.'
+  }) %>
+
+  <%- include('../partials/stats', { stats: page.stats }) %>
+
+  <%- include('../partials/categories', { categoriesIntro: page.categoriesIntro, categories: page.categories }) %>
+
+  <%- include('../partials/why-choose-us', { whyChooseUsIntro: page.whyChooseUsIntro, whyChooseUs: page.whyChooseUs }) %>
+
+  <%- include('../partials/process', { processIntro: page.processIntro, process: page.process }) %>
+
+  <%- include('../partials/testimonials', { testimonialsIntro: page.testimonialsIntro, testimonials: testimonials }) %>
+
+  <%- include('../partials/faq', { faqIntro: page.faqIntro, faqs: page.faqs }) %>
+
+  <%- include('../partials/cta-banner', { cta: { headline: 'Ready to get unstuck?', sub: 'Send your assignment details now and get a quote back fast.' } }) %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %>">
+<%- include('../partials/header') %>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <h1><%= page.hero.headline %></h1>
+      <p class="hero-sub"><%= page.hero.sub %></p>
+    </div>
+  </section>
+
+  <section class="story-section">
+    <div class="container story-content">
+      <% page.story.forEach(function(p) { %><p><%= p %></p><% }) %>
+    </div>
+  </section>
+
+  <%- include('../partials/stats', { stats: page.stats }) %>
+
+  <section class="values-section">
+    <div class="container">
+      <h2 class="section-heading">What We Stand For</h2>
+      <div class="why-grid">
+        <% page.values.forEach(function(v) { %>
+          <div class="why-card">
+            <h3><%= v.title %></h3>
+            <p><%= v.desc %></p>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <%- include('../partials/cta-banner', { cta: page.cta }) %>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

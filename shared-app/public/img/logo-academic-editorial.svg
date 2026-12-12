@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="CS Assignment Help logo">
+  <rect x="1" y="1" width="38" height="38" rx="6" fill="#faf6ee" stroke="#a97142" stroke-width="1.5"/>
+  <rect x="4" y="4" width="32" height="32" rx="3" fill="none" stroke="#a97142" stroke-width="0.75" stroke-opacity="0.5"/>
+  <path d="M14.5 13.5 L9 20 L14.5 26.5" fill="none" stroke="#241f16" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 13.5 L31 20 L25.5 26.5" fill="none" stroke="#241f16" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.5 22.5 L18.7 25 L23.8 15.5" fill="none" stroke="#a97142" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

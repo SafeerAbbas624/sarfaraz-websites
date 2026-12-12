@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" width="480" height="420" role="img" aria-labelledby="mtHeroTitle">
+  <title id="mtHeroTitle">Illustration of a code editor with a completed assignment and a WhatsApp chat bubble</title>
+  <defs>
+    <linearGradient id="mtCardShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f6fed" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="240" cy="360" rx="170" ry="26" fill="#101a35" opacity="0.05"/>
+
+  <!-- floating background blobs -->
+  <circle cx="70" cy="70" r="46" fill="#2f6fed" opacity="0.08"/>
+  <circle cx="420" cy="300" r="60" fill="#7c3aed" opacity="0.07"/>
+
+  <!-- code editor window -->
+  <rect x="60" y="60" width="360" height="260" rx="16" fill="#ffffff" stroke="#e2e8f5" stroke-width="1.5"/>
+  <rect x="60" y="60" width="360" height="34" rx="16" fill="#f2f5fc"/>
+  <rect x="60" y="78" width="360" height="16" fill="#f2f5fc"/>
+  <circle cx="80" cy="77" r="5" fill="#ff8a80"/>
+  <circle cx="98" cy="77" r="5" fill="#ffd180"/>
+  <circle cx="116" cy="77" r="5" fill="#8affc1"/>
+
+  <!-- code lines -->
+  <rect x="84" y="116" width="120" height="10" rx="5" fill="#2f6fed"/>
+  <rect x="212" y="116" width="60" height="10" rx="5" fill="#c7d3f0"/>
+  <rect x="84" y="140" width="200" height="10" rx="5" fill="#c7d3f0"/>
+  <rect x="84" y="164" width="90" height="10" rx="5" fill="#7c3aed" opacity="0.75"/>
+  <rect x="182" y="164" width="130" height="10" rx="5" fill="#c7d3f0"/>
+  <rect x="104" y="188" width="150" height="10" rx="5" fill="#c7d3f0"/>
+  <rect x="84" y="212" width="70" height="10" rx="5" fill="#2f6fed"/>
+  <rect x="162" y="212" width="110" height="10" rx="5" fill="#c7d3f0"/>
+  <rect x="84" y="236" width="180" height="10" rx="5" fill="#c7d3f0"/>
+  <rect x="84" y="260" width="100" height="10" rx="5" fill="#7c3aed" opacity="0.75"/>
+
+  <!-- floating "delivered" checkmark badge -->
+  <g transform="translate(330,190)">
+    <rect x="-38" y="-38" width="76" height="76" rx="20" fill="#ffffff" stroke="#e2e8f5" stroke-width="1.5"/>
+    <path d="M-16 0 L-4 12 L18 -14" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- whatsapp chat bubble -->
+  <g transform="translate(96,336)">
+    <rect x="-46" y="-24" width="150" height="48" rx="24" fill="#ffffff" stroke="#e2e8f5" stroke-width="1.5"/>
+    <circle cx="-22" cy="0" r="14" fill="#25D366"/>
+    <path d="M-27 0c0-3 2.4-5.5 5.4-5.5S-16.2-3-16.2 0s-2.4 5.5-5.4 5.5S-27 3-27 0z" fill="#fff" opacity="0"/>
+    <text x="4" y="5" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#101a35">Delivered on time</text>
+  </g>
+</svg>

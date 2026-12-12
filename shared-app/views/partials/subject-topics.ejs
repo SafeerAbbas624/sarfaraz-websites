@@ -1,0 +1,10 @@
+<section class="topics-section">
+  <div class="container">
+    <h2 class="section-heading">What We Cover in <%= subjectPage.name %></h2>
+    <ul class="topics-list">
+      <% subjectPage.topics.forEach(function(t) { %>
+        <li><%= t %></li>
+      <% }) %>
+    </ul>
+  </div>
+</section>

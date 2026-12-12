@@ -1,0 +1,50 @@
+<%
+  var items = (typeof testimonials !== 'undefined' && testimonials) ? testimonials : [testimonial];
+  function starMarkup(rating) {
+    var r = Math.max(1, Math.min(5, parseInt(rating, 10) || 5));
+    var out = '';
+    for (var i = 1; i <= 5; i++) {
+      out += i <= r
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77l-6.18 3.23L7 14.14 2 9.27l7.1-1.01z"/></svg>'
+        : '<svg class="star-off" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77l-6.18 3.23L7 14.14 2 9.27l7.1-1.01z"/></svg>';
+    }
+    return out;
+  }
+%>
+<section class="testimonials-section">
+  <div class="container">
+    <div class="testimonials-header">
+      <% if (typeof testimonialsIntro !== 'undefined' && testimonialsIntro) { %>
+        <h2 class="section-heading"><%= testimonialsIntro %></h2>
+      <% } %>
+      <a class="review-link" href="/leave-a-review/">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77l-6.18 3.23L7 14.14 2 9.27l7.1-1.01z"/></svg>
+        Leave a Review
+      </a>
+    </div>
+
+    <% if (items.length > 1) { %>
+      <div class="testimonial-carousel" data-carousel role="region" aria-label="Student reviews" aria-roledescription="carousel">
+        <div class="testimonial-track">
+          <% items.forEach(function (t) { %>
+            <div class="testimonial-slide">
+              <blockquote class="testimonial-card">
+                <div class="testimonial-stars" role="img" aria-label="Rated <%= t.rating || 5 %> out of 5 stars"><%- starMarkup(t.rating) %></div>
+                <p>&ldquo;<%= t.text %>&rdquo;</p>
+                <footer><strong><%= t.name %></strong><span><%= t.context %></span></footer>
+              </blockquote>
+            </div>
+          <% }) %>
+        </div>
+        <div class="testimonial-dots" aria-hidden="true"></div>
+      </div>
+    <% } else if (items[0]) { %>
+      <% var single = items[0]; %>
+      <blockquote class="testimonial-card testimonial-card-single">
+        <div class="testimonial-stars" role="img" aria-label="Rated <%= single.rating || 5 %> out of 5 stars"><%- starMarkup(single.rating) %></div>
+        <p>&ldquo;<%= single.text %>&rdquo;</p>
+        <footer><strong><%= single.name %></strong><span><%= single.context %></span></footer>
+      </blockquote>
+    <% } %>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %>">
+<%- include('../partials/header') %>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <h1><%= page.hero.headline %></h1>
+      <p class="hero-sub"><%= page.hero.sub %></p>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="container contact-grid">
+      <a class="contact-method" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener">
+        <h3>WhatsApp</h3>
+        <p><%= site.contact.whatsappDisplay %></p>
+        <span class="btn btn-primary">Message Us</span>
+      </a>
+      <a class="contact-method" href="<%= site.contact.mailto %>">
+        <h3>Email</h3>
+        <p><%= site.contact.email %></p>
+        <span class="btn btn-outline">Send Email</span>
+      </a>
+    </div>
+    <p class="contact-note"><%= page.note %></p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>
