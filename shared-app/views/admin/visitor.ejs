@@ -1,0 +1,49 @@
+<%- include('partials/top') %>
+<p><a href="javascript:history.back()">← Back</a></p>
+<div class="head">
+  <h1>Visitor journey</h1>
+  <p class="muted">ID <code><%= vid %></code> (one person on one day, on one site).</p>
+</div>
+<div class="grid2">
+  <section class="card">
+    <h2>Who</h2>
+    <dl class="facts">
+      <dt>Site</dt><dd><%= first.site_domain || '—' %></dd>
+      <dt>Came from</dt><dd><%= source %><% if (first.referrer) { %><br><span class="meta"><%= first.referrer %></span><% } %></dd>
+      <% if (first.utm_campaign) { %><dt>Campaign</dt><dd><%= first.utm_source %> / <%= first.utm_medium %> / <%= first.utm_campaign %></dd><% } %>
+      <dt>Device</dt><dd><%= first.device %> · <%= first.browser %> · <%= first.os %></dd>
+      <dt>Screen</dt><dd><%= first.screen || '—' %> (window <%= first.viewport || '—' %>)</dd>
+      <dt>Language</dt><dd><%= first.language || '—' %></dd>
+      <dt>Time zone</dt><dd><%= first.timezone || '—' %><%= first.country ? ' · ' + first.country : '' %></dd>
+      <dt>IP</dt><dd><%= first.ip || '(removed after 90 days)' %></dd>
+      <dt>Browser</dt><dd class="meta"><%= first.user_agent || '—' %></dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Summary</h2>
+    <dl class="facts">
+      <dt>Pages</dt><dd><%= timeline.filter(function (t) { return t.kind === 'view'; }).length %></dd>
+      <dt>Total time</dt><dd><%= duration(totalMs) %></dd>
+      <dt>Actions</dt><dd><%= timeline.filter(function (t) { return t.kind === 'event'; }).length %></dd>
+    </dl>
+    <% if (orders.length) { %><h2 class="mt">Orders</h2><ul class="list"><% orders.forEach(function (o) { %><li><a href="/admin/orders/<%= o.id %>"><%= o.ref %></a> · <%= o.name %> · <%= o.status %></li><% }) %></ul><% } %>
+    <% if (reviews.length) { %><h2 class="mt">Reviews</h2><ul class="list"><% reviews.forEach(function (r) { %><li><%= r.name %> · <%= r.rating %>★ · <%= r.status %></li><% }) %></ul><% } %>
+  </section>
+</div>
+<section class="card">
+  <h2>Timeline</h2>
+  <ol class="timeline">
+    <% timeline.forEach(function (t) { %>
+      <% if (t.kind === 'view') { var v = t.v; %>
+        <li class="tl-view"><span class="when"><%= fmt(v.created_at) %></span>
+          <span>Opened <strong class="path"><%= v.path %></strong><%= v.query ? '?' + v.query : '' %></span>
+          <span class="meta"><%= v.title || '' %> · stayed <%= duration(v.duration_ms) %> · scrolled <%= v.max_scroll == null ? '—' : v.max_scroll + '%' %></span></li>
+      <% } else { var e = t.e; %>
+        <li class="tl-event <%= /whatsapp|email|quote_submitted|phone/.test(e.type) ? 'lead' : '' %>"><span class="when"><%= fmt(e.created_at) %></span>
+          <span><strong><%= EVENT_LABELS[e.type] || e.type %></strong><%= e.label ? ': ' + e.label : '' %></span>
+          <span class="meta"><%= e.path || '' %><%= e.href ? ' → ' + e.href.slice(0, 120) : '' %></span></li>
+      <% } %>
+    <% }) %>
+  </ol>
+</section>
+<%- include('partials/bottom') %>

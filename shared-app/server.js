@@ -9,6 +9,11 @@ const samplesRoutes = require('./routes/samples');
 const reviewsRoutes = require('./routes/reviews');
 const subjectRoutes = require('./routes/subjects');
 const adminRoutes = require('./routes/admin');
+const trackRoutes = require('./routes/track');
+const quoteRoutes = require('./routes/quote');
+const content = require('./lib/content');
+const gsc = require('./lib/gsc');
+const { importLegacyReviews } = require('./content/shared/reviews');
 const db = require('./lib/db');
 const auth = require('./lib/auth');
 
@@ -17,6 +22,8 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
+// Added to CSS/JS links (?v=...) so browsers fetch new files after each deploy.
+app.locals.assetVersion = Date.now().toString(36);
 
 // nginx on the same machine is the only proxy: trust its X-Forwarded-For so
 // req.ip is the visitor's real IP (used by the review rate limit), but never
@@ -44,6 +51,8 @@ app.use(express.urlencoded({ extended: false }));
 app.use(siteResolver);
 
 app.use('/admin', adminRoutes);
+app.use(trackRoutes);
+app.use(quoteRoutes);
 app.use(seoRoutes);
 app.use(pageRoutes);
 app.use(samplesRoutes);
@@ -73,7 +82,16 @@ async function start() {
   try {
     if (await db.init()) {
       await auth.purgeExpiredSessions();
-      setInterval(() => auth.purgeExpiredSessions().catch(() => {}), 60 * 60 * 1000).unref();
+      await content.load();
+      const imported = await importLegacyReviews();
+      if (imported) console.log(`[reviews] imported ${imported} review(s) from data/reviews.json`);
+      setInterval(() => {
+        auth.purgeExpiredSessions().catch(() => {});
+        // Privacy: drop visitors' IP addresses after 90 days (visits stay, anonymous).
+        db.query("UPDATE page_views SET ip = NULL WHERE ip IS NOT NULL AND created_at < now() - interval '90 days'").catch(() => {});
+        db.query("UPDATE events SET ip = NULL WHERE ip IS NOT NULL AND created_at < now() - interval '90 days'").catch(() => {});
+      }, 60 * 60 * 1000).unref();
+      gsc.startSchedule();
       console.log('[db] connected, admin panel enabled');
     }
   } catch (err) {

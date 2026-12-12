@@ -1,0 +1,39 @@
+<%- include('partials/top') %>
+<div class="head"><h1>Content</h1><p class="muted">Change contact details, the announcement bar and the wording of every page. Changes go live immediately.</p></div>
+<% if (ok) { %><p class="alert ok">Saved. The sites already show the change.</p><% } %>
+
+<% siteList.forEach(function (s) { var st = settingsFor(s.domain); var an = st.announcement || {}; %>
+<section class="card">
+  <div class="row"><h2><%= s.domain %> <small><%= s.themeLabel %></small></h2><a href="https://<%= s.domain %>/" target="_blank" rel="noopener">Open site ↗</a></div>
+  <div class="grid2 tight">
+    <div>
+      <h3>Pages</h3>
+      <ul class="list compact">
+        <% Object.keys(PAGES).forEach(function (p) { %>
+          <li class="row"><a href="/admin/content/<%= s.key %>/<%= p %>"><%= PAGES[p] %></a><% if (isOverridden(s.key, p)) { %><span class="pill on">edited</span><% } else { %><span class="meta">default</span><% } %></li>
+        <% }) %>
+      </ul>
+      <p class="meta">Subject pages (Python, Java …) are generated from the shared subject list and are not editable here yet.</p>
+    </div>
+    <form method="post" action="/admin/content/settings/<%= s.domain %>" class="grid-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h3>Contact details</h3>
+      <div class="two">
+        <label>WhatsApp number (digits, with country code)<input name="whatsappNumber" value="<%= st.whatsappNumber || '' %>" placeholder="<%= s.contact.whatsappNumber %>"></label>
+        <label>WhatsApp as shown<input name="whatsappDisplay" value="<%= st.whatsappDisplay || '' %>" placeholder="<%= s.contact.whatsappDisplay %>"></label>
+      </div>
+      <label>Email<input type="email" name="email" value="<%= st.email || '' %>" placeholder="<%= s.contact.email %>"></label>
+      <p class="meta">Leave a field empty to use the default shown in grey.</p>
+      <h3>Announcement bar</h3>
+      <label class="check"><input type="checkbox" name="announcementEnabled" <%= an.enabled ? 'checked' : '' %>> Show a bar at the top of every page</label>
+      <label>Text<input name="announcementText" value="<%= an.text || '' %>" maxlength="300" placeholder="e.g. 20% off all dissertations this week"></label>
+      <div class="two">
+        <label>Link (optional)<input name="announcementLink" value="<%= an.link || '' %>" placeholder="/get-a-quote/"></label>
+        <label>Link text<input name="announcementLinkText" value="<%= an.linkText || '' %>" placeholder="Get a quote"></label>
+      </div>
+      <button type="submit" class="primary">Save <%= s.domain %> settings</button>
+    </form>
+  </div>
+</section>
+<% }) %>
+<%- include('partials/bottom') %>

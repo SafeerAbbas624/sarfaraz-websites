@@ -1,0 +1,13 @@
+<form method="get" class="filters">
+  <div class="seg">
+    <% Object.keys(RANGES).forEach(function (r) { %>
+      <a class="<%= f.range === r ? 'on' : '' %>" href="?<%= new URLSearchParams(Object.assign({}, extra || {}, { range: r }, f.site ? { site: f.site } : {})).toString() %>"><%= RANGES[r].label %></a>
+    <% }) %>
+  </div>
+  <input type="hidden" name="range" value="<%= f.range %>">
+  <% Object.keys(extra || {}).forEach(function (k) { if (extra[k]) { %><input type="hidden" name="<%= k %>" value="<%= extra[k] %>"><% } }) %>
+  <select name="site" onchange="this.form.submit()">
+    <option value="">All 3 sites</option>
+    <% DOMAINS.forEach(function (d) { %><option <%= f.site === d ? 'selected' : '' %>><%= d %></option><% }) %>
+  </select>
+</form>

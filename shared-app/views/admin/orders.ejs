@@ -1,0 +1,39 @@
+<%- include('partials/top') %>
+<div class="head row">
+  <div><h1>Orders</h1><p class="muted">Quote requests from the sites and orders you add from WhatsApp or email.</p></div>
+  <a class="button primary-inline" href="/admin/orders/new">+ Add order</a>
+</div>
+<% if (revenue.length) { %><p class="meta">Payments received in the last 30 days: <% revenue.forEach(function (r, i) { %><strong><%= r.total.toFixed(2) %> <%= r.currency %></strong><%= i < revenue.length - 1 ? ', ' : '' %><% }) %></p><% } %>
+<nav class="tabs">
+  <% [['open','Open']].concat(Object.keys(ORDER_STATUSES).map(function (k) { return [k, ORDER_STATUSES[k]]; })).concat([['all','All']]).forEach(function (t) { %>
+    <a class="<%= status === t[0] ? 'on' : '' %>" href="/admin/orders<%= qs({ status: t[0], site: site }) %>"><%= t[1] %> <span class="count"><%= countBy[t[0]] || 0 %></span></a>
+  <% }) %>
+</nav>
+<form method="get" action="/admin/orders" class="filters">
+  <input type="hidden" name="status" value="<%= status %>">
+  <select name="site"><option value="">All sites</option><% domains.forEach(function (d) { %><option <%= site === d ? 'selected' : '' %>><%= d %></option><% }) %></select>
+  <input type="search" name="q" value="<%= q %>" placeholder="Search ref, name, email, phone, text">
+  <button type="submit">Search</button>
+</form>
+<section class="card flush">
+  <table class="clickable">
+    <thead><tr><th>Ref</th><th>Customer</th><th>Subject</th><th>Deadline</th><th>Status</th><th class="num">Price</th><th class="num">Paid</th><th>Assigned</th><th>Received</th></tr></thead>
+    <tbody>
+    <% orders.forEach(function (o) { var due = o.deadline ? Math.ceil((new Date(o.deadline + 'T23:59:59') - new Date()) / 86400000) - 1 : null; %>
+      <tr onclick="location.href='/admin/orders/<%= o.id %>'">
+        <td class="nowrap"><a href="/admin/orders/<%= o.id %>"><strong><%= o.ref %></strong></a><br><span class="meta"><%= o.site_domain %> · <%= o.source %></span></td>
+        <td><%= o.name %><br><span class="meta"><%= o.email || '' %> <%= o.phone || '' %></span></td>
+        <td><%= o.subject || '—' %><% if (o.files) { %><br><span class="meta">📎 <%= o.files %> file(s)</span><% } %></td>
+        <td class="nowrap <%= due != null && due <= 2 && ['completed','cancelled','delivered'].indexOf(o.status) < 0 ? 'urgent' : '' %>"><%= o.deadline || '—' %><% if (due != null && ['completed','cancelled','delivered'].indexOf(o.status) < 0) { %><br><span class="meta"><%= due < 0 ? Math.abs(due) + ' days late' : due === 0 ? 'today' : 'in ' + due + ' days' %></span><% } %></td>
+        <td><span class="pill status-<%= o.status %>"><%= ORDER_STATUSES[o.status] %></span></td>
+        <td class="num"><%= o.quoted_price != null ? Number(o.quoted_price).toFixed(2) + ' ' + o.currency : '—' %></td>
+        <td class="num"><%= o.paid ? o.paid.toFixed(2) : '—' %></td>
+        <td><%= o.assignee_name || o.assignee_email || '—' %></td>
+        <td class="nowrap"><%= fmt(o.created_at) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!orders.length) { %><p class="muted pad">No orders here.</p><% } %>
+</section>
+<%- include('partials/bottom') %>

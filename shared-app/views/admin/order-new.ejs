@@ -1,0 +1,33 @@
+<%- include('partials/top') %>
+<p><a href="/admin/orders">← Orders</a></p>
+<div class="head"><h1>Add an order</h1><p class="muted">For requests that came in by WhatsApp, email or anywhere else.</p></div>
+<% if (error) { %><p class="alert error"><%= error %></p><% } %>
+<section class="card narrow-left wide">
+  <form method="post" action="/admin/orders/new" class="grid-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="two">
+      <label>Came in by<select name="source"><% [['whatsapp','WhatsApp'],['email','Email'],['website','Website'],['other','Other']].forEach(function (s) { %><option value="<%= s[0] %>" <%= form.source === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }) %></select></label>
+      <label>Site / brand<select name="site_domain"><% domains.forEach(function (d) { %><option <%= form.site_domain === d ? 'selected' : '' %>><%= d %></option><% }) %></select></label>
+    </div>
+    <label>Customer name<input name="name" value="<%= form.name || '' %>" required maxlength="100"></label>
+    <div class="two">
+      <label>Email<input type="email" name="email" value="<%= form.email || '' %>"></label>
+      <label>WhatsApp / phone<input name="phone" value="<%= form.phone || '' %>"></label>
+    </div>
+    <div class="two">
+      <label>Subject<select name="subject"><option value="">—</option><% subjects.forEach(function (s) { %><option <%= form.subject === s.name ? 'selected' : '' %>><%= s.name %></option><% }) %><option>Other</option></select></label>
+      <label>Level<input name="level" value="<%= form.level || '' %>" placeholder="Undergraduate, Masters…"></label>
+    </div>
+    <div class="two">
+      <label>Deadline<input type="date" name="deadline" value="<%= form.deadline || '' %>"></label>
+      <label>Budget mentioned<input name="budget" value="<%= form.budget || '' %>"></label>
+    </div>
+    <label>Details<textarea name="details" rows="6"><%= form.details || '' %></textarea></label>
+    <div class="two">
+      <label>Quoted price (optional)<input name="quoted_price" inputmode="decimal" value="<%= form.quoted_price || '' %>"></label>
+      <label>Currency<select name="currency"><% CURRENCIES.forEach(function (c) { %><option <%= form.currency === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+    </div>
+    <button type="submit" class="primary">Add order</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

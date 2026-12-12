@@ -18,7 +18,7 @@
     <div class="container samples-grid">
       <% samples.forEach(function(s) { %>
         <button
-          type="button"
+          type="button" data-track="sample_preview"
           class="sample-card"
           data-title="<%= s.title %>"
           data-preview-url="<%= s.type === 'pdf' ? '/samples/' + s.file : '/samples/preview/' + s.slug %>"

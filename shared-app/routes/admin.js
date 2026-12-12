@@ -1,19 +1,19 @@
-// /admin: sign-in (password + 2FA), dashboard, account security, admin users
-// and the audit log. Mounted at /admin in server.js.
+// /admin core: sign-in, dashboard, account security, admin users and the
+// audit log. Feature areas (reviews, analytics, orders, content, search console)
+// live in routes/admin/*.js and are mounted at the end of this file.
 
 const express = require('express');
-const QRCode = require('qrcode');
 const db = require('../lib/db');
 const auth = require('../lib/auth');
 const { sites } = require('../config/sites');
-const { readReviews } = require('../content/shared/reviews');
+const gsc = require('../lib/gsc');
+const { LEAD_TYPES, EVENT_LABELS, ORDER_STATUSES, TZ } = require('./admin/helpers');
 const {
   adminHeaders, requireDatabase, loadAdmin, sameOrigin, csrf, requireAdmin, requireOwner,
   tooManyAttempts, recordAttempt,
 } = require('../middleware/adminAuth');
 
 const router = express.Router();
-const ISSUER = 'CS Assignment Help Admin';
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const str = (v) => (typeof v === 'string' ? v : '');
@@ -37,6 +37,7 @@ function fmt(value) {
 
 router.use((req, res, next) => {
   res.locals.fmt = fmt;
+  res.locals.adminHost = res.locals.site.domain;
   next();
 });
 router.use(adminHeaders);
@@ -47,7 +48,7 @@ router.use(loadAdmin);
 // ---------------- sign in ----------------
 
 router.get('/login', (req, res) => {
-  if (req.admin && (req.admin.mfa_passed || !req.admin.totp_enabled)) return res.redirect('/admin');
+  if (req.admin) return res.redirect('/admin');
   res.render('admin/login', { error: null, email: '', next: safeNext(req.query.next) });
 });
 
@@ -98,40 +99,9 @@ router.post('/login', wrap(async (req, res) => {
     'UPDATE admin_users SET failed_logins = 0, locked_until = NULL, last_login_at = now(), last_login_ip = $2 WHERE id = $1',
     [user.id, req.ip]
   );
-  const token = await auth.createSession(user.id, {
-    mfaPassed: false, ip: req.ip, userAgent: req.get('user-agent'),
-  });
+  const token = await auth.createSession(user.id, { ip: req.ip, userAgent: req.get('user-agent') });
   res.cookie(auth.SESSION_COOKIE, token, auth.sessionCookieOptions());
-  await auth.audit(req, user.totp_enabled ? 'login.password_ok' : 'login.success', { user });
-  if (user.totp_enabled) return res.redirect(`/admin/2fa?next=${encodeURIComponent(nextUrl)}`);
-  res.redirect(nextUrl);
-}));
-
-router.get('/2fa', (req, res) => {
-  if (!req.admin) return res.redirect('/admin/login');
-  if (req.admin.mfa_passed || !req.admin.totp_enabled) return res.redirect('/admin');
-  res.render('admin/two-factor', { error: null, next: safeNext(req.query.next) });
-});
-
-router.post('/2fa', csrf, wrap(async (req, res) => {
-  if (!req.admin) return res.redirect('/admin/login');
-  if (req.admin.mfa_passed || !req.admin.totp_enabled) return res.redirect('/admin');
-  const nextUrl = safeNext(req.body.next);
-  const fail = (msg, status = 401) => res.status(status).render('admin/two-factor', { error: msg, next: nextUrl });
-
-  if (tooManyAttempts(req.ip)) return fail('Too many attempts. Wait 15 minutes and try again.', 429);
-  recordAttempt(req.ip);
-
-  const { rows } = await db.query('SELECT totp_secret_enc, totp_last_counter FROM admin_users WHERE id = $1', [req.admin.user_id]);
-  const secret = auth.decrypt(rows[0].totp_secret_enc);
-  const counter = auth.verifyTotp(secret, req.body.code, rows[0].totp_last_counter);
-  if (counter == null) {
-    await auth.audit(req, 'mfa.failed');
-    return fail('That code is wrong or already used. Enter the current 6-digit code from your app.');
-  }
-  await db.query('UPDATE admin_users SET totp_last_counter = $2 WHERE id = $1', [req.admin.user_id, counter]);
-  await auth.markMfaPassed(req.admin.id_hash);
-  await auth.audit(req, 'login.success', { details: { mfa: true } });
+  await auth.audit(req, 'login.success', { user });
   res.redirect(nextUrl);
 }));
 
@@ -177,68 +147,44 @@ router.post('/change-password', wrap(async (req, res) => {
   );
   await auth.destroyOtherSessions(req.admin.user_id, req.admin.id_hash);
   await auth.audit(req, 'password.changed');
-  res.redirect(req.admin.totp_enabled ? '/admin/security?ok=password' : '/admin/setup-2fa');
-}));
-
-// The new 2FA secret is held, encrypted, on the user row until confirmed.
-router.get('/setup-2fa', wrap(async (req, res) => {
-  if (req.admin.totp_enabled) return res.redirect('/admin/security');
-  const secret = auth.generateTotpSecret();
-  await db.query('UPDATE admin_users SET totp_secret_enc = $2 WHERE id = $1', [req.admin.user_id, auth.encrypt(secret)]);
-  const uri = auth.totpUri(secret, req.admin.email, ISSUER);
-  const qrSvg = await QRCode.toString(uri, { type: 'svg', margin: 1, width: 200 });
-  res.render('admin/setup-2fa', { error: null, secret: secret.match(/.{1,4}/g).join(' '), qrSvg });
-}));
-
-router.post('/setup-2fa', wrap(async (req, res) => {
-  if (req.admin.totp_enabled) return res.redirect('/admin/security');
-  const { rows } = await db.query('SELECT totp_secret_enc FROM admin_users WHERE id = $1', [req.admin.user_id]);
-  if (!rows[0].totp_secret_enc) return res.redirect('/admin/setup-2fa');
-  const secret = auth.decrypt(rows[0].totp_secret_enc);
-  const counter = auth.verifyTotp(secret, req.body.code, null);
-  if (counter == null) {
-    const uri = auth.totpUri(secret, req.admin.email, ISSUER);
-    const qrSvg = await QRCode.toString(uri, { type: 'svg', margin: 1, width: 200 });
-    return res.status(400).render('admin/setup-2fa', {
-      error: 'That code did not match. Check the time on your phone is correct and try the newest code.',
-      secret: secret.match(/.{1,4}/g).join(' '), qrSvg,
-    });
-  }
-  await db.query(
-    'UPDATE admin_users SET totp_enabled = true, totp_last_counter = $2, updated_at = now() WHERE id = $1',
-    [req.admin.user_id, counter]
-  );
-  await auth.markMfaPassed(req.admin.id_hash);
-  await auth.audit(req, 'mfa.enabled');
-  res.redirect('/admin');
+  res.redirect(req.admin.must_change_password ? '/admin' : '/admin/security?ok=password');
 }));
 
 // ---------------- dashboard ----------------
 
 router.get('/', wrap(async (req, res) => {
-  const reviews = readReviews();
-  const perSite = Object.values(sites).map((s) => {
-    const list = reviews.filter((r) => r.domain === s.domain);
-    const avg = list.length ? list.reduce((n, r) => n + (Number(r.rating) || 0), 0) / list.length : null;
-    return { domain: s.domain, theme: s.themeLabel, reviews: list.length, avg };
-  });
-  const latestReviews = reviews
-    .slice()
-    .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt))
-    .slice(0, 5);
-
-  const [{ rows: activity }, { rows: counts }] = await Promise.all([
-    db.query(`SELECT action, actor_email, target, ip, created_at, details
-                FROM audit_log ORDER BY created_at DESC LIMIT 8`),
+  const leadList = LEAD_TYPES.map((t) => `'${t}'`).join(',');
+  const today = `(date_trunc('day', now() AT TIME ZONE '${TZ()}') AT TIME ZONE '${TZ()}')`;
+  const [{ rows: k }, { rows: perSite }, { rows: newOrders }, { rows: dueSoon }, { rows: pendingReviews }, { rows: recentLeads }, { rows: activity }] = await Promise.all([
     db.query(`SELECT
-                (SELECT count(*) FROM admin_users WHERE NOT disabled)::int AS admins,
-                (SELECT count(*) FROM admin_sessions WHERE expires_at > now())::int AS sessions,
-                (SELECT count(*) FROM audit_log WHERE action IN ('login.failed','login.locked','mfa.failed')
-                   AND created_at > now() - interval '24 hours')::int AS failed_24h`),
+        (SELECT count(DISTINCT visitor_id)::int FROM page_views WHERE created_at >= ${today}) AS visitors_today,
+        (SELECT count(DISTINCT visitor_id)::int FROM page_views WHERE created_at > now() - interval '7 days') AS visitors_7d,
+        (SELECT count(DISTINCT visitor_id)::int FROM page_views WHERE created_at > now() - interval '5 minutes') AS live,
+        (SELECT count(*)::int FROM events WHERE type IN (${leadList}) AND created_at >= ${today}) AS leads_today,
+        (SELECT count(*)::int FROM events WHERE type IN (${leadList}) AND created_at > now() - interval '7 days') AS leads_7d,
+        (SELECT count(*)::int FROM orders WHERE status = 'new') AS orders_new,
+        (SELECT count(*)::int FROM orders WHERE status IN ('quoted','awaiting_payment','in_progress','delivered','revision')) AS orders_open,
+        (SELECT count(*)::int FROM reviews WHERE status = 'pending') AS reviews_pending,
+        (SELECT sum(clicks)::int FROM gsc_rows WHERE dim = 'total' AND date > (SELECT max(date) FROM gsc_rows) - 7) AS gsc_clicks_7d,
+        (SELECT count(*)::int FROM audit_log WHERE action IN ('login.failed','login.locked') AND created_at > now() - interval '24 hours') AS failed_24h`),
+    db.query(`SELECT d.domain AS site_domain,
+        (SELECT count(DISTINCT visitor_id)::int FROM page_views p WHERE p.site_domain = d.domain AND p.created_at > now() - interval '7 days') AS visitors,
+        (SELECT count(*)::int FROM events e WHERE e.site_domain = d.domain AND e.type IN (${leadList}) AND e.created_at > now() - interval '7 days') AS leads,
+        (SELECT count(*)::int FROM orders o WHERE o.site_domain = d.domain AND o.created_at > now() - interval '7 days') AS orders,
+        (SELECT round(avg(rating), 1)::float FROM reviews r WHERE r.site_domain = d.domain AND r.status = 'approved') AS rating,
+        (SELECT sum(clicks)::int FROM gsc_rows g WHERE g.site_domain = d.domain AND g.dim = 'total' AND g.date > (SELECT max(date) FROM gsc_rows) - 7) AS gsc_clicks
+      FROM unnest($1::text[]) AS d(domain)`, [Object.keys(sites)]),
+    db.query(`SELECT id, ref, name, subject, site_domain, deadline, created_at FROM orders WHERE status = 'new' ORDER BY created_at DESC LIMIT 8`),
+    db.query(`SELECT id, ref, name, status, deadline FROM orders
+               WHERE status IN ('quoted','awaiting_payment','in_progress','revision') AND deadline IS NOT NULL AND deadline <= CURRENT_DATE + 3
+               ORDER BY deadline LIMIT 8`),
+    db.query(`SELECT id, name, rating, body, site_domain, submitted_at FROM reviews WHERE status = 'pending' ORDER BY submitted_at DESC LIMIT 5`),
+    db.query(`SELECT type, site_domain, path, visitor_id, label, created_at FROM events WHERE type IN (${leadList}) ORDER BY created_at DESC LIMIT 8`),
+    db.query(`SELECT action, actor_email, target, ip, created_at, details FROM audit_log ORDER BY created_at DESC LIMIT 6`),
   ]);
-
   res.render('admin/dashboard', {
-    active: 'dashboard', perSite, latestReviews, activity, counts: counts[0], totalReviews: reviews.length,
+    active: 'dashboard', title: 'Dashboard', k: k[0], perSite, newOrders, dueSoon, pendingReviews, recentLeads, activity,
+    EVENT_LABELS, ORDER_STATUSES, gscConfigured: gsc.isConfigured(),
   });
 }));
 
@@ -263,7 +209,7 @@ router.post('/security/sessions/revoke-others', wrap(async (req, res) => {
 
 router.get('/users', requireOwner, wrap(async (req, res) => {
   const { rows: users } = await db.query(
-    `SELECT id, email, name, role, totp_enabled, disabled, must_change_password, locked_until, last_login_at, last_login_ip, created_at
+    `SELECT id, email, name, role, disabled, must_change_password, locked_until, last_login_at, last_login_ip, created_at
        FROM admin_users ORDER BY created_at`
   );
   res.render('admin/users', { active: 'users', users, error: null, ok: str(req.query.ok), form: {} });
@@ -276,7 +222,7 @@ router.post('/users', requireOwner, wrap(async (req, res) => {
   const password = str(req.body.password);
   const renderError = async (error) => {
     const { rows: users } = await db.query(
-      `SELECT id, email, name, role, totp_enabled, disabled, must_change_password, locked_until, last_login_at, last_login_ip, created_at
+      `SELECT id, email, name, role, disabled, must_change_password, locked_until, last_login_at, last_login_ip, created_at
          FROM admin_users ORDER BY created_at`
     );
     res.status(400).render('admin/users', { active: 'users', users, error, ok: '', form: { email, name, role } });
@@ -299,7 +245,7 @@ router.post('/users', requireOwner, wrap(async (req, res) => {
   res.redirect('/admin/users?ok=created');
 }));
 
-router.post('/users/:id/:action(disable|enable|unlock|reset-2fa)', requireOwner, wrap(async (req, res) => {
+router.post('/users/:id/:action(disable|enable|unlock|reset-password)', requireOwner, wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const action = req.params.action;
   if (!id) return res.redirect('/admin/users');
@@ -310,14 +256,34 @@ router.post('/users/:id/:action(disable|enable|unlock|reset-2fa)', requireOwner,
     disable: 'UPDATE admin_users SET disabled = true, updated_at = now() WHERE id = $1',
     enable: 'UPDATE admin_users SET disabled = false, updated_at = now() WHERE id = $1',
     unlock: 'UPDATE admin_users SET locked_until = NULL, failed_logins = 0, updated_at = now() WHERE id = $1',
-    'reset-2fa': `UPDATE admin_users SET totp_enabled = false, totp_secret_enc = NULL, totp_last_counter = NULL,
-                    updated_at = now() WHERE id = $1`,
   }[action];
-  await db.query(sql, [id]);
-  if (action === 'disable' || action === 'reset-2fa') {
+  let tempPassword = null;
+  if (action === 'reset-password') {
+    tempPassword = require('crypto').randomBytes(12).toString('base64url');
+    await db.query(
+      `UPDATE admin_users SET password_hash = $2, must_change_password = true, failed_logins = 0,
+              locked_until = NULL, updated_at = now() WHERE id = $1`,
+      [id, await auth.hashPassword(tempPassword)]
+    );
+  } else {
+    await db.query(sql, [id]);
+  }
+  if (action === 'disable' || action === 'reset-password') {
     await db.query('DELETE FROM admin_sessions WHERE user_id = $1', [id]);
   }
   await auth.audit(req, `user.${action.replace('-', '_')}`, { target: `admin_user:${id}` });
+  if (tempPassword) {
+    // Shown once, to the owner who reset it, to pass on privately.
+    const { rows: users } = await db.query(
+      `SELECT id, email, name, role, disabled, must_change_password, locked_until, last_login_at, last_login_ip, created_at
+         FROM admin_users ORDER BY created_at`
+    );
+    const target = users.find((u) => u.id === id);
+    return res.render('admin/users', {
+      active: 'users', users, error: null, ok: '', form: {},
+      tempPassword: { email: target ? target.email : '', password: tempPassword },
+    });
+  }
   res.redirect(`/admin/users?ok=${action}`);
 }));
 
@@ -356,6 +322,17 @@ router.get('/audit', wrap(async (req, res) => {
     actionGroups: actions.map((r) => r.a),
   });
 }));
+
+// ---------------- feature areas ----------------
+router.use(require('./admin/orders'));
+router.use(require('./admin/reviews'));
+router.use(require('./admin/analytics'));
+router.use(require('./admin/search-console'));
+router.use(require('./admin/content'));
+
+router.use((req, res) => {
+  res.status(404).render('admin/error', { title: 'Not found', message: 'That admin page does not exist.' });
+});
 
 // Errors inside /admin: log them and show a plain error page.
 // eslint-disable-next-line no-unused-vars

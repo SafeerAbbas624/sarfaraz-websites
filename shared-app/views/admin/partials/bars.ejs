@@ -1,0 +1,13 @@
+<%
+  // Simple column chart. series: [{ label, value, sub }], unit label for the tooltip.
+  var max = Math.max.apply(null, series.map(function (p) { return p.value; }).concat([1]));
+  var w = 100 / Math.max(series.length, 1);
+%>
+<div class="bars" role="img" aria-label="<%= ariaLabel %>">
+  <% series.forEach(function (p) { var h = Math.round((p.value / max) * 100); %>
+    <div class="bar" style="width: <%= w %>%" title="<%= p.label %>: <%= p.value %> <%= unit %><%= p.sub ? ' · ' + p.sub : '' %>">
+      <span class="fill" style="height: <%= Math.max(h, p.value ? 2 : 0) %>%"></span>
+    </div>
+  <% }) %>
+</div>
+<div class="bars-axis"><span><%= series.length ? series[0].label : '' %></span><span>max <%= max %> <%= unit %></span><span><%= series.length ? series[series.length - 1].label : '' %></span></div>

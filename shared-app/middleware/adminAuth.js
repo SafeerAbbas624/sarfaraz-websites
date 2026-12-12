@@ -1,5 +1,5 @@
 // Middleware for the /admin area: availability check, no-cache headers,
-// session loading, sign-in gates (password change, 2FA) and CSRF protection.
+// session loading, sign-in gate (temporary password change) and CSRF protection.
 
 const crypto = require('crypto');
 const db = require('../lib/db');
@@ -17,10 +17,8 @@ function adminHeaders(req, res, next) {
 
 // The public sites run without a database; the admin area needs one.
 function requireDatabase(req, res, next) {
-  if (!db.isReady() || !auth.encryptionKey()) {
-    return res.status(503).render('admin/unavailable', {
-      reason: !db.isReady() ? 'The database is not configured or not reachable.' : 'ADMIN_ENCRYPTION_KEY is not set.',
-    });
+  if (!db.isReady()) {
+    return res.status(503).render('admin/unavailable', { reason: 'The database is not configured or not reachable.' });
   }
   next();
 }
@@ -55,19 +53,28 @@ function sameOrigin(req, res, next) {
   next();
 }
 
-function csrf(req, res, next) {
+function csrfCheck(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD') return next();
   const sent = Buffer.from(String((req.body && req.body._csrf) || ''));
   const expected = Buffer.from(String((req.admin && req.admin.csrf_token) || ''));
   if (!expected.length || sent.length !== expected.length || !crypto.timingSafeEqual(sent, expected)) {
+    for (const f of req.files || []) require('fs').promises.unlink(f.path).catch(() => {});
     return res.status(403).type('text/plain').send('Forbidden: the form expired. Go back, reload the page and try again.');
   }
   next();
 }
 
-// Pages a signed-in admin may open before finishing the required steps.
+// Router-wide CSRF check. The file-upload routes listed here are checked by
+// csrfCheck inside the route instead, after the upload middleware reads the
+// multipart body. Every other route is checked here.
+const UPLOAD_ROUTES = [/^\/orders\/\d+\/files$/];
+function csrf(req, res, next) {
+  if (req.method === 'POST' && req.is('multipart/form-data') && UPLOAD_ROUTES.some((r) => r.test(req.path))) return next();
+  return csrfCheck(req, res, next);
+}
+
+// Pages a signed-in admin may open before replacing a temporary password.
 const PASSWORD_STEP = ['/change-password', '/logout'];
-const MFA_SETUP_STEP = ['/setup-2fa', '/logout'];
 
 function requireAdmin(req, res, next) {
   const a = req.admin;
@@ -75,11 +82,7 @@ function requireAdmin(req, res, next) {
     const nextUrl = req.method === 'GET' ? `?next=${encodeURIComponent(req.originalUrl)}` : '';
     return res.redirect(`/admin/login${nextUrl}`);
   }
-  if (a.totp_enabled && !a.mfa_passed) return res.redirect('/admin/2fa');
   if (a.must_change_password && !PASSWORD_STEP.includes(req.path)) return res.redirect('/admin/change-password');
-  if (!a.must_change_password && !a.totp_enabled && !MFA_SETUP_STEP.includes(req.path)) {
-    return res.redirect('/admin/setup-2fa');
-  }
   next();
 }
 
@@ -88,7 +91,7 @@ function requireOwner(req, res, next) {
   res.status(403).render('admin/error', { title: 'Not allowed', message: 'Only the owner account can do this.' });
 }
 
-// Per-IP limit on sign-in attempts (password and 2FA), on top of the
+// Per-IP limit on sign-in attempts, on top of the
 // per-account lockout. In memory, so it resets on restart.
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const ATTEMPT_MAX = 20;
@@ -115,6 +118,6 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref();
 
 module.exports = {
-  adminHeaders, requireDatabase, loadAdmin, sameOrigin, csrf, requireAdmin, requireOwner,
+  adminHeaders, requireDatabase, loadAdmin, sameOrigin, csrf, csrfCheck, requireAdmin, requireOwner,
   tooManyAttempts, recordAttempt,
 };

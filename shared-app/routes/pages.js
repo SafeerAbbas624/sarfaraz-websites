@@ -1,48 +1,31 @@
 const express = require('express');
 const router = express.Router();
 
-const comHome = require('../content/com/home');
-const comAbout = require('../content/com/about');
-const comServices = require('../content/com/services');
-const comPricing = require('../content/com/pricing');
-const comCaseStudies = require('../content/com/case-studies');
-const comContact = require('../content/com/contact');
-const comVoice = require('../content/com/voice');
-
-const techHome = require('../content/tech/home');
-const techAbout = require('../content/tech/about');
-const techServices = require('../content/tech/services');
-const techPricing = require('../content/tech/pricing');
-const techCaseStudies = require('../content/tech/case-studies');
-const techContact = require('../content/tech/contact');
-const techVoice = require('../content/tech/voice');
-
-const hubHome = require('../content/hub/home');
-const hubAbout = require('../content/hub/about');
-const hubServices = require('../content/hub/services');
-const hubPricing = require('../content/hub/pricing');
-const hubCaseStudies = require('../content/hub/case-studies');
-const hubContact = require('../content/hub/contact');
-const hubVoice = require('../content/hub/voice');
+const content = require('../lib/content');
 
 const { organizationSchema, faqPageSchema, breadcrumbSchema, reviewSchema, aggregateRatingSchema } = require('../content/shared/schema');
 const { getHomeTestimonials } = require('../content/shared/reviews');
 
-const byKey = {
-  com: { home: comHome, about: comAbout, services: comServices, pricing: comPricing, caseStudies: comCaseStudies, contact: comContact, voice: comVoice },
-  tech: { home: techHome, about: techAbout, services: techServices, pricing: techPricing, caseStudies: techCaseStudies, contact: techContact, voice: techVoice },
-  hub: { home: hubHome, about: hubAbout, services: hubServices, pricing: hubPricing, caseStudies: hubCaseStudies, contact: hubContact, voice: hubVoice },
-};
-
+// Page content for this site: the admin's saved version if there is one,
+// otherwise the default wording in content/<site>/.
 function contentFor(site) {
-  return byKey[site.key];
+  const g = (page) => content.get(site.key, page);
+  return {
+    home: g('home'), about: g('about'), services: g('services'), pricing: g('pricing'),
+    caseStudies: g('caseStudies'), contact: g('contact'), voice: g('voice'),
+  };
 }
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res, next) => {
   const site = res.locals.site;
   const c = contentFor(site);
   const page = c.home;
-  const testimonials = getHomeTestimonials(site, c.voice.testimonials);
+  let testimonials;
+  try {
+    testimonials = await getHomeTestimonials(site, c.voice.testimonials);
+  } catch (err) {
+    return next(err);
+  }
   res.render('pages/home', {
     page,
     testimonials,

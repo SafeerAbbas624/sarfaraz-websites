@@ -1,0 +1,104 @@
+<%- include('partials/top') %>
+<%
+  function num(n) { return n == null ? '—' : Number(n).toLocaleString('en-GB'); }
+  function ctr(n) { return n == null ? '—' : (n * 100).toFixed(1) + '%'; }
+  function pos(n) { return n == null ? '—' : Number(n).toFixed(1); }
+  function delta(a, b, lowerIsBetter) {
+    if (a == null || b == null || b === 0) return '';
+    var d = (a - b) / b * 100; var good = lowerIsBetter ? d < 0 : d > 0;
+    return '<span class="delta ' + (Math.abs(d) < 0.5 ? '' : good ? 'up' : 'down') + '">' + (d > 0 ? '+' : '') + d.toFixed(0) + '%</span>';
+  }
+  function filterLink(extra) { return '/admin/search-console' + qs(Object.assign({ days: days, site: site }, extra)); }
+%>
+<div class="head row">
+  <div>
+    <h1>Search Console</h1>
+    <p class="muted">Google search data for our 3 domains only<%= latestDate ? ', up to ' + latestDate : '' %>. Google's figures arrive 2–3 days late.</p>
+  </div>
+  <% if (configured) { %>
+  <form method="post" action="/admin/search-console/sync">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" <%= syncing ? 'disabled' : '' %>><%= syncing ? 'Syncing…' : 'Sync now' %></button>
+  </form>
+  <% } %>
+</div>
+<% if (ok === 'started') { %><p class="alert ok">Sync started. Reload in a minute to see new data.</p><% } %>
+<% if (error) { %><p class="alert error"><%= error %></p><% } %>
+<% if (!configured) { %>
+  <section class="card"><h2>Not connected</h2><p class="muted">Put the Google service-account key file at <code>secrets/gsc.json</code> (or set <code>GSC_CREDENTIALS_FILE</code>) and restart the app.</p></section>
+<% } else if (!latestDate) { %>
+  <section class="card"><p class="muted">No data copied yet. The first sync starts 30 seconds after the app starts and copies the last 16 months; it can take a few minutes. <%= syncs[0] ? 'Last attempt: ' + (syncs[0].ok === false ? 'failed: ' + syncs[0].message : syncs[0].ok ? 'done' : 'running…') : '' %></p></section>
+<% } %>
+
+<form method="get" class="filters">
+  <div class="seg">
+    <% Object.keys(RANGES).forEach(function (d) { %><a class="<%= days === d ? 'on' : '' %>" href="<%= filterLink({ days: d }) %>"><%= RANGES[d] %></a><% }) %>
+  </div>
+  <input type="hidden" name="days" value="<%= days %>">
+  <select name="site" onchange="this.form.submit()"><option value="">All 3 sites</option><% DOMAINS.forEach(function (d) { %><option <%= site === d ? 'selected' : '' %>><%= d %></option><% }) %></select>
+</form>
+
+<section class="stats">
+  <div class="stat"><span class="n"><%= num(t.clicks) %></span><span class="l">Clicks <%- delta(t.clicks, p.clicks) %></span></div>
+  <div class="stat"><span class="n"><%= num(t.impressions) %></span><span class="l">Impressions <%- delta(t.impressions, p.impressions) %></span></div>
+  <div class="stat"><span class="n"><%= ctr(t.ctr) %></span><span class="l">Click-through rate <%- delta(t.ctr, p.ctr) %></span></div>
+  <div class="stat"><span class="n"><%= pos(t.position) %></span><span class="l">Average position <%- delta(t.position, p.position, true) %></span></div>
+</section>
+<p class="meta">Change compared with the <%= RANGES[days].toLowerCase().replace('last ', 'previous ') %>.</p>
+
+<section class="card">
+  <h2>Clicks per day</h2>
+  <%- include('partials/bars', { series: series.map(function (s) { return { label: s.label, value: s.clicks, sub: num(s.impressions) + ' impressions, position ' + pos(s.position) }; }), unit: 'clicks', ariaLabel: 'Search clicks per day' }) %>
+</section>
+
+<% if (!site && perSite.length) { %>
+<section class="card">
+  <h2>By site</h2>
+  <table><thead><tr><th>Site</th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Position</th></tr></thead><tbody>
+  <% perSite.forEach(function (r) { %><tr><td><a href="<%= filterLink({ site: r.site_domain }) %>"><%= r.site_domain %></a></td><td class="num"><%= num(r.clicks) %></td><td class="num"><%= num(r.impressions) %></td><td class="num"><%= ctr(r.ctr) %></td><td class="num"><%= pos(r.position) %></td></tr><% }) %>
+  </tbody></table>
+</section>
+<% } %>
+
+<section class="card">
+  <div class="row">
+    <h2>Search queries</h2>
+    <form method="get" class="filters nomargin">
+      <input type="hidden" name="days" value="<%= days %>"><input type="hidden" name="site" value="<%= site %>">
+      <input type="search" name="q" value="<%= q %>" placeholder="Filter queries">
+    </form>
+  </div>
+  <table><thead><tr><th>Query</th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Position</th></tr></thead><tbody>
+  <% queries.forEach(function (r) { %><tr><td><%= r.key %></td><td class="num"><%= num(r.clicks) %></td><td class="num"><%= num(r.impressions) %></td><td class="num"><%= ctr(r.ctr) %></td><td class="num <%= r.position <= 10 ? 'okc' : '' %>"><%= pos(r.position) %></td></tr><% }) %>
+  </tbody></table>
+  <% if (!queries.length) { %><p class="muted">No queries in this period.</p><% } %>
+  <p class="meta">Google hides very rare queries for privacy, so these add up to less than the totals.</p>
+</section>
+
+<section class="card">
+  <h2>Pages</h2>
+  <table><thead><tr><th>Page</th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Position</th></tr></thead><tbody>
+  <% pages.forEach(function (r) { %><tr><td class="path"><a href="<%= r.key %>" target="_blank" rel="noopener"><%= r.key.replace(/^https?:\/\//, '') %></a></td><td class="num"><%= num(r.clicks) %></td><td class="num"><%= num(r.impressions) %></td><td class="num"><%= ctr(r.ctr) %></td><td class="num"><%= pos(r.position) %></td></tr><% }) %>
+  </tbody></table>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Countries</h2>
+    <table><thead><tr><th>Country</th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">Position</th></tr></thead><tbody>
+    <% countries.forEach(function (r) { %><tr><td><%= r.name %></td><td class="num"><%= num(r.clicks) %></td><td class="num"><%= num(r.impressions) %></td><td class="num"><%= pos(r.position) %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h2>Devices</h2>
+    <table><thead><tr><th>Device</th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">CTR</th></tr></thead><tbody>
+    <% devices.forEach(function (r) { %><tr><td><%= r.key.charAt(0) + r.key.slice(1).toLowerCase() %></td><td class="num"><%= num(r.clicks) %></td><td class="num"><%= num(r.impressions) %></td><td class="num"><%= ctr(r.ctr) %></td></tr><% }) %>
+    </tbody></table>
+    <h2 class="mt">Sync log</h2>
+    <ul class="list compact">
+      <% syncs.forEach(function (s) { %><li><span class="pill <%= s.ok ? 'on' : s.ok === false ? 'off' : 'warn' %>"><%= s.ok ? 'ok' : s.ok === false ? 'failed' : 'running' %></span> <%= fmt(s.started_at) %> <span class="meta"><%= s.message || '' %><%= s.rows_saved ? ' · ' + num(s.rows_saved) + ' rows' : '' %></span></li><% }) %>
+    </ul>
+    <p class="meta">Connected as <code><%= serviceEmail || '—' %></code>. Syncs every 6 hours.</p>
+  </section>
+</div>
+<%- include('partials/bottom') %>

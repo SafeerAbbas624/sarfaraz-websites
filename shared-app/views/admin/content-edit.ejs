@@ -1,0 +1,44 @@
+<%- include('partials/top') %>
+<p><a href="/admin/content">← Content</a></p>
+<div class="head row">
+  <div>
+    <h1><%= pageLabel %> <small><%= siteRef.domain %></small></h1>
+    <p class="muted"><%= overridden ? 'This page uses your edited version.' : 'This page uses the default wording from the code.' %> Edit the text between the quotes; keep the structure (brackets, commas) as it is.</p>
+  </div>
+  <a class="button" href="https://<%= siteRef.domain %><%= previewPath %>" target="_blank" rel="noopener">View page ↗</a>
+</div>
+<% if (ok) { %><p class="alert ok"><%= ok === 'reset' ? 'Back to the default wording.' : ok === 'restored' ? 'Earlier version restored.' : 'Saved. The page shows it now.' %></p><% } %>
+<% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
+<div class="grid2 wide-left">
+  <section class="card">
+    <form method="post" action="/admin/content/<%= siteRef.key %>/<%= page %>" id="contentForm">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <textarea name="json" class="code" rows="34" spellcheck="false"><%= json %></textarea>
+      <p class="meta" id="jsonStatus"></p>
+      <button type="submit" class="primary">Save and publish</button>
+    </form>
+  </section>
+  <div>
+    <% if (overridden) { %>
+    <section class="card">
+      <h2>Reset</h2>
+      <form method="post" action="/admin/content/<%= siteRef.key %>/<%= page %>/reset">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="danger" data-confirm="Go back to the default wording for this page?">Reset to default</button>
+      </form>
+    </section>
+    <% } %>
+    <section class="card">
+      <h2>History</h2>
+      <% if (!revisions.length) { %><p class="muted">No changes yet.</p><% } %>
+      <ul class="list">
+        <% revisions.forEach(function (r) { %>
+          <li class="row"><span><%= fmt(r.created_at) %><br><span class="meta"><%= r.was_reset ? 'reset to default' : 'saved' %> by <%= r.email || '—' %></span></span>
+            <form method="post" action="/admin/content/<%= siteRef.key %>/<%= page %>/restore/<%= r.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="small" data-confirm="Restore this version?">Restore</button></form></li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+</div>
+<script src="/js/admin-content.js?v=<%= assetVersion %>" defer></script>
+<%- include('partials/bottom') %>

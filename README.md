@@ -16,7 +16,7 @@ The 3 sites are **one Node.js app** answering on 3 domains. It changes its theme
 
 **Fixed in this copy (12 Dec 2026, not yet deployed to the server):** the review-form XSS, review spam limits (3 per IP per hour, 500 stored max), security headers, app now listens on 127.0.0.1 only, and `npm audit` is clean (Express 4.22.3). To deploy: upload `shared-app/` (minus `node_modules`, `data`, `secrets`), run `npm ci --omit=dev`, copy the updated `deploy/csassignmenthelp.service`, then `systemctl daemon-reload && systemctl restart csassignmenthelp`.
 
-**Admin panel (step 2, 12 Dec 2026, not yet deployed):** `/admin` on every domain, backed by PostgreSQL. Password + required 2FA, account lockout, audit log, admin users with owner/staff roles. Setup and recovery: [shared-app/ADMIN.md](shared-app/ADMIN.md).
+**Admin panel (12 Dec 2026, not yet deployed):** `/admin` on every domain, backed by PostgreSQL. It has orders (from the new `/get-a-quote/` form or added by hand), leads, first-party analytics with each visitor's journey, Google Search Console for our 3 domains, review moderation, a content and contact editor, admin users and an audit log. Setup, features and recovery: [shared-app/ADMIN.md](shared-app/ADMIN.md).
 
 **Top issues found on the server** (details in [shared-app/REVIEW.md](shared-app/REVIEW.md)):
 1. Stored XSS: the public review form's text is written unescaped into a `<script>` block on the home page.

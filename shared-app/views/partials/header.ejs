@@ -1,3 +1,6 @@
+<% if (site.announcement) { %>
+<div class="announcement-bar" role="note"><%= site.announcement.text %><% if (site.announcement.link) { %> <a href="<%= /^(https?:\/\/|\/)/.test(site.announcement.link) ? site.announcement.link : '#' %>"><%= site.announcement.linkText || 'Learn more' %></a><% } %></div>
+<% } %>
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="brand" aria-label="<%= site.brandName %> home">
@@ -27,6 +30,7 @@
       <a href="/case-studies/" class="<%= currentPath === '/case-studies/' ? 'active' : '' %>">Case Studies</a>
       <a href="/about/" class="<%= currentPath === '/about/' ? 'active' : '' %>">About</a>
       <a href="/contact/" class="<%= currentPath === '/contact/' ? 'active' : '' %>">Contact</a>
+      <a href="/get-a-quote/" class="<%= currentPath === '/get-a-quote/' ? 'active' : '' %>">Get a Quote</a>
 
       <div class="nav-actions">
         <a class="review-cta-icon" href="/leave-a-review/" aria-label="Write a Review" title="Write a Review">

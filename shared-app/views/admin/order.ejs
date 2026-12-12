@@ -1,0 +1,122 @@
+<%- include('partials/top') %>
+<p><a href="/admin/orders">← Orders</a></p>
+<div class="head row">
+  <div>
+    <h1><%= order.ref %> <span class="pill status-<%= order.status %>"><%= ORDER_STATUSES[order.status] %></span></h1>
+    <p class="muted"><%= order.name %> · <%= order.site_domain %> · came in by <%= order.source %> · <%= fmt(order.created_at) %><%= order.created_by_email ? ' · added by ' + order.created_by_email : '' %></p>
+  </div>
+  <div class="actions">
+    <% if (whatsappUrl) { %><a class="button" href="<%= whatsappUrl %>" target="_blank" rel="noopener">WhatsApp customer</a><% } %>
+    <% if (order.email) { %><a class="button" href="mailto:<%= order.email %>?subject=<%= encodeURIComponent('Your request ' + order.ref) %>">Email customer</a><% } %>
+  </div>
+</div>
+<% if (ok) { %><p class="alert ok">Saved.</p><% } %>
+<% if (error) { %><p class="alert error"><%= error %></p><% } %>
+
+<div class="grid2 wide-left">
+  <section class="card">
+    <h2>Order</h2>
+    <form method="post" action="/admin/orders/<%= order.id %>/update" class="grid-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="two">
+        <label>Status<select name="status"><% Object.keys(ORDER_STATUSES).forEach(function (k) { %><option value="<%= k %>" <%= order.status === k ? 'selected' : '' %>><%= ORDER_STATUSES[k] %></option><% }) %></select></label>
+        <label>Assigned to<select name="assigned_to"><option value="">Nobody</option><% admins.forEach(function (a) { %><option value="<%= a.id %>" <%= order.assigned_to === a.id ? 'selected' : '' %>><%= a.name || a.email %></option><% }) %></select></label>
+      </div>
+      <div class="two">
+        <label>Price<input name="quoted_price" inputmode="decimal" value="<%= order.quoted_price != null ? order.quoted_price : '' %>"></label>
+        <label>Currency<select name="currency"><% CURRENCIES.forEach(function (c) { %><option <%= order.currency === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+      </div>
+      <div class="two">
+        <label>Name<input name="name" value="<%= order.name %>" maxlength="100"></label>
+        <label>Email<input type="email" name="email" value="<%= order.email || '' %>"></label>
+      </div>
+      <div class="two">
+        <label>WhatsApp / phone<input name="phone" value="<%= order.phone || '' %>"></label>
+        <label>Deadline<input type="date" name="deadline" value="<%= order.deadline || '' %>"></label>
+      </div>
+      <div class="two">
+        <label>Subject<input name="subject" value="<%= order.subject || '' %>"></label>
+        <label>Level<input name="level" value="<%= order.level || '' %>"></label>
+      </div>
+      <label>Budget mentioned<input name="budget" value="<%= order.budget || '' %>"></label>
+      <label>Details<textarea name="details" rows="8"><%= order.details %></textarea></label>
+      <button type="submit" class="primary">Save changes</button>
+    </form>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2>Money</h2>
+      <dl class="facts">
+        <dt>Price</dt><dd><%= order.quoted_price != null ? Number(order.quoted_price).toFixed(2) + ' ' + order.currency : 'not set' %></dd>
+        <dt>Paid</dt><dd><%= paid.toFixed(2) %> <%= order.currency %></dd>
+        <% if (order.quoted_price != null) { var bal = Number(order.quoted_price) - paid; %><dt>Balance</dt><dd class="<%= bal > 0 ? 'urgent' : 'okc' %>"><%= bal.toFixed(2) %> <%= order.currency %></dd><% } %>
+      </dl>
+      <% if (payments.length) { %>
+      <table><tbody>
+        <% payments.forEach(function (p) { %><tr><td class="nowrap"><%= p.received_at %></td><td class="num"><%= Number(p.amount).toFixed(2) %> <%= p.currency %></td><td><%= p.method %> <span class="meta"><%= p.reference %></span></td>
+          <td><form method="post" action="/admin/orders/<%= order.id %>/payment/<%= p.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="small danger" data-confirm="Remove this payment?">×</button></form></td></tr><% }) %>
+      </tbody></table>
+      <% } %>
+      <details class="mt"><summary class="button small">Record a payment</summary>
+        <form method="post" action="/admin/orders/<%= order.id %>/payment" class="grid-form mt">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="two"><label>Amount<input name="amount" inputmode="decimal" required></label>
+          <label>Currency<select name="currency"><% CURRENCIES.forEach(function (c) { %><option <%= order.currency === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label></div>
+          <div class="two"><label>Method<input name="method" placeholder="Bank, PayPal, Wise…"></label>
+          <label>Date<input type="date" name="received_at" value="<%= new Date().toISOString().slice(0, 10) %>"></label></div>
+          <label>Reference<input name="reference"></label>
+          <button type="submit" class="primary">Save payment</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Files</h2>
+      <% if (!files.length) { %><p class="muted">No files yet.</p><% } %>
+      <ul class="list">
+        <% files.forEach(function (f) { %>
+          <li class="row"><span><a href="/admin/orders/<%= order.id %>/files/<%= f.id %>">📎 <%= f.original_name %></a><br><span class="meta"><%= (f.size_bytes / 1024 / 1024).toFixed(2) %> MB · <%= f.uploaded_by === 'customer' ? 'from customer' : 'uploaded by ' + (f.admin_email || 'admin') %> · <%= fmt(f.created_at) %></span></span>
+          <form method="post" action="/admin/orders/<%= order.id %>/files/<%= f.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="small danger" data-confirm="Delete this file for good?">Delete</button></form></li>
+        <% }) %>
+      </ul>
+      <form method="post" action="/admin/orders/<%= order.id %>/files" enctype="multipart/form-data" class="inline mt">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Upload delivery / working files<input type="file" name="files" multiple required></label>
+        <button type="submit">Upload</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Where they came from</h2>
+      <dl class="facts">
+        <dt>Source</dt><dd><%= source || '—' %></dd>
+        <% if (order.landing_path) { %><dt>Landing page</dt><dd><%= order.landing_path %></dd><% } %>
+        <% if (order.referrer) { %><dt>Referrer</dt><dd class="meta"><%= order.referrer %></dd><% } %>
+        <% if (order.utm_campaign) { %><dt>Campaign</dt><dd><%= order.utm_source %> / <%= order.utm_medium %> / <%= order.utm_campaign %></dd><% } %>
+        <% if (order.ip) { %><dt>IP</dt><dd><%= order.ip %></dd><% } %>
+        <% if (order.user_agent) { %><dt>Browser</dt><dd class="meta"><%= order.user_agent %></dd><% } %>
+      </dl>
+      <% if (journey.length) { %>
+        <p class="meta">Pages before ordering: <% journey.forEach(function (j, i) { %><%= j.path %><%= i < journey.length - 1 ? ' → ' : '' %><% }) %></p>
+        <p><a href="/admin/visitors/<%= order.visitor_id %>">Full visitor journey →</a></p>
+      <% } %>
+      <% if (others.length) { %><h2 class="mt">Same customer's other orders</h2><ul class="list"><% others.forEach(function (o) { %><li><a href="/admin/orders/<%= o.id %>"><%= o.ref %></a> · <%= ORDER_STATUSES[o.status] %> · <%= fmt(o.created_at) %></li><% }) %></ul><% } %>
+    </section>
+  </div>
+</div>
+
+<section class="card" id="notes">
+  <h2>Notes & history</h2>
+  <form method="post" action="/admin/orders/<%= order.id %>/note" class="inline">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Add a note (only admins see it)<textarea name="body" rows="2" required></textarea></label>
+    <button type="submit">Add note</button>
+  </form>
+  <ol class="timeline mt">
+    <% notes.forEach(function (n) { %>
+      <li class="tl-<%= n.kind %>"><span class="when"><%= fmt(n.created_at) %></span><span><%= n.body %></span><span class="meta"><%= n.admin_name || n.admin_email || 'system' %></span></li>
+    <% }) %>
+  </ol>
+</section>
+<%- include('partials/bottom') %>

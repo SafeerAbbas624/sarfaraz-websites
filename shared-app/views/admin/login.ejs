@@ -1,7 +1,7 @@
 <%- include('partials/top', { title: 'Sign in', bare: true }) %>
 <section class="card narrow">
   <h1>Admin sign in</h1>
-  <p class="muted"><%= site.domain %></p>
+  <p class="muted"><%= adminHost %></p>
   <% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
   <form method="post" action="/admin/login" autocomplete="on">
     <input type="hidden" name="next" value="<%= next %>">

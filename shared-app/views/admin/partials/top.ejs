@@ -4,19 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Admin · <%= site.domain %></title>
-<link rel="stylesheet" href="/css/admin.css">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>Admin · <%= adminHost %></title>
+<link rel="stylesheet" href="/css/admin.css?v=<%= assetVersion %>">
 </head>
 <body class="<%= typeof bare !== 'undefined' && bare ? 'bare' : '' %>">
-<% var showNav = typeof admin !== 'undefined' && admin && (admin.mfa_passed) && !admin.must_change_password; %>
+<% var showNav = typeof admin !== 'undefined' && admin && !admin.must_change_password; %>
 <% if (showNav) { %>
 <header class="topbar">
   <a class="brand" href="/admin">CSAH <span>Admin</span></a>
   <nav>
-    <a href="/admin" class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'on' : '' %>">Dashboard</a>
-    <% if (admin.role === 'owner') { %><a href="/admin/users" class="<%= typeof active !== 'undefined' && active === 'users' ? 'on' : '' %>">Admins</a><% } %>
-    <a href="/admin/audit" class="<%= typeof active !== 'undefined' && active === 'audit' ? 'on' : '' %>">Audit log</a>
-    <a href="/admin/security" class="<%= typeof active !== 'undefined' && active === 'security' ? 'on' : '' %>">My account</a>
+    <% var A = typeof active !== 'undefined' ? active : ''; %>
+    <% [['dashboard','/admin','Dashboard'],['orders','/admin/orders','Orders'],['leads','/admin/leads','Leads'],['analytics','/admin/analytics','Analytics'],['visitors','/admin/visitors','Visitors'],['gsc','/admin/search-console','Search Console'],['reviews','/admin/reviews','Reviews'],['content','/admin/content','Content']].forEach(function (n) { %>
+      <a href="<%= n[1] %>" class="<%= A === n[0] ? 'on' : '' %>"><%= n[2] %></a>
+    <% }) %>
+    <details class="more">
+      <summary class="<%= ['users','audit','security'].indexOf(A) >= 0 ? 'on' : '' %>">More</summary>
+      <div class="menu">
+        <% if (admin.role === 'owner') { %><a href="/admin/users">Admins</a><% } %>
+        <a href="/admin/audit">Audit log</a>
+        <a href="/admin/security">My account</a>
+      </div>
+    </details>
   </nav>
   <form method="post" action="/admin/logout" class="logout">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">

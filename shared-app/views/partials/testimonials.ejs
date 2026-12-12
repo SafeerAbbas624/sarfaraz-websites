@@ -32,6 +32,7 @@
                 <div class="testimonial-stars" role="img" aria-label="Rated <%= t.rating || 5 %> out of 5 stars"><%- starMarkup(t.rating) %></div>
                 <p>&ldquo;<%= t.text %>&rdquo;</p>
                 <footer><strong><%= t.name %></strong><span><%= t.context %></span></footer>
+                <% if (t.reply) { %><p class="testimonial-reply"><strong><%= site.brandName %>:</strong> <%= t.reply %></p><% } %>
               </blockquote>
             </div>
           <% }) %>
@@ -44,6 +45,7 @@
         <div class="testimonial-stars" role="img" aria-label="Rated <%= single.rating || 5 %> out of 5 stars"><%- starMarkup(single.rating) %></div>
         <p>&ldquo;<%= single.text %>&rdquo;</p>
         <footer><strong><%= single.name %></strong><span><%= single.context %></span></footer>
+        <% if (single.reply) { %><p class="testimonial-reply"><strong><%= site.brandName %>:</strong> <%= single.reply %></p><% } %>
       </blockquote>
     <% } %>
   </div>

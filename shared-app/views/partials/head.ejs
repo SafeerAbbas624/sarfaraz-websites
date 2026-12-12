@@ -31,8 +31,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <% } %>
 
-<link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/theme-<%= site.theme %>.css">
+<link rel="stylesheet" href="/css/base.css?v=<%= assetVersion %>">
+<link rel="stylesheet" href="/css/theme-<%= site.theme %>.css?v=<%= assetVersion %>">
 
 <% if (typeof jsonLd !== 'undefined' && jsonLd && jsonLd.length) { %>
 <% jsonLd.forEach(function(block) { %>

@@ -1,0 +1,33 @@
+<%- include('partials/top') %>
+<div class="head">
+  <h1>Leads</h1>
+  <p class="muted">Every WhatsApp, email or phone click and every quote form, with where the person came from.</p>
+</div>
+<%- include('partials/range', { extra: { type: type } }) %>
+<nav class="tabs">
+  <a class="<%= !type ? 'on' : '' %>" href="?<%= new URLSearchParams({ range: f.range, site: f.site }) %>">All</a>
+  <% LEAD_TYPES.forEach(function (t) { %><a class="<%= type === t ? 'on' : '' %>" href="?<%= new URLSearchParams({ range: f.range, site: f.site, type: t }) %>"><%= EVENT_LABELS[t] %></a><% }) %>
+</nav>
+<section class="card flush">
+  <table>
+    <thead><tr><th>When</th><th>What</th><th>Site</th><th>Clicked on page</th><th>Came from</th><th>Landing page</th><th class="num">Pages seen</th><th>Device</th><th>IP</th><th></th></tr></thead>
+    <tbody>
+    <% leads.forEach(function (l) { %>
+      <tr>
+        <td class="nowrap"><%= fmt(l.created_at) %></td>
+        <td><strong><%= EVENT_LABELS[l.type] || l.type %></strong><% if (l.order_id) { %><br><a href="/admin/orders/<%= l.order_id %>"><%= l.label %></a><% } else if (l.label) { %><br><span class="meta"><%= l.label %></span><% } %></td>
+        <td><%= l.site_domain %></td>
+        <td class="path"><%= l.path %></td>
+        <td><%= l.source %></td>
+        <td class="path"><%= l.landing || '—' %></td>
+        <td class="num"><%= l.views %></td>
+        <td><%= l.device || '—' %></td>
+        <td class="nowrap"><%= l.ip || '—' %></td>
+        <td><% if (l.visitor_id) { %><a href="/admin/visitors/<%= l.visitor_id %>">Journey →</a><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!leads.length) { %><p class="muted pad">No leads in this period yet.</p><% } %>
+</section>
+<%- include('partials/bottom') %>

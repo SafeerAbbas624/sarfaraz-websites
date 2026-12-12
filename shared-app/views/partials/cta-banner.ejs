@@ -4,6 +4,9 @@
       <h2><%= cta.headline %></h2>
       <p><%= cta.sub %></p>
     </div>
-    <a class="btn btn-primary btn-lg" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener"><%= site.contact.whatsappDisplay ? 'Chat on WhatsApp' : 'Contact Us' %></a>
+    <div class="cta-banner-actions">
+      <a class="btn btn-primary btn-lg" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener"><%= site.contact.whatsappDisplay ? 'Chat on WhatsApp' : 'Contact Us' %></a>
+      <a class="btn btn-outline btn-lg" href="/get-a-quote/">Get a Quote</a>
+    </div>
   </div>
 </section>

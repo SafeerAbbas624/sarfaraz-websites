@@ -455,3 +455,19 @@ p { margin: 0 0 1em; color: var(--text-muted); }
   .testimonial-carousel, .testimonial-card-single { max-width: 100%; }
   .cta-banner-inner { flex-direction: column; text-align: center; }
 }
+
+/* Get a quote */
+.quote-wrap { max-width: 680px; }
+.quote-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.quote-row > div { display: flex; flex-direction: column; }
+.quote-hint { font-size: 0.8rem; color: var(--text-muted, #6b7280); margin: 4px 0 0; }
+.review-success .btn + .btn { margin-top: 4px; }
+@media (max-width: 560px) { .quote-row { grid-template-columns: 1fr; } }
+
+/* Announcement bar (set in the admin panel) */
+.announcement-bar { background: var(--accent); color: #fff; text-align: center; font-size: 0.9rem; padding: 8px 16px; }
+.announcement-bar a { color: inherit; text-decoration: underline; font-weight: 700; }
+
+/* Our reply under a student review */
+.testimonial-reply { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); font-size: 0.88rem; opacity: 0.9; }
+.cta-banner-actions { display: flex; gap: 12px; flex-wrap: wrap; }

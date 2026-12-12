@@ -1,47 +1,64 @@
-<%- include('partials/top', { title: 'Dashboard' }) %>
-<div class="head">
-  <h1>Dashboard</h1>
-  <p class="muted">All three sites. Visitor tracking, leads and orders come in the next steps.</p>
+<%- include('partials/top') %>
+<div class="head row">
+  <div><h1>Dashboard</h1><p class="muted">All 3 sites at a glance.</p></div>
+  <span class="live"><span class="dot"></span><%= k.live %> on the sites now</span>
 </div>
 
 <section class="stats">
-  <div class="stat"><span class="n"><%= totalReviews %></span><span class="l">Reviews (all sites)</span></div>
-  <div class="stat"><span class="n"><%= counts.admins %></span><span class="l">Active admin accounts</span></div>
-  <div class="stat"><span class="n"><%= counts.sessions %></span><span class="l">Signed-in sessions</span></div>
-  <div class="stat <%= counts.failed_24h ? 'warn' : '' %>"><span class="n"><%= counts.failed_24h %></span><span class="l">Failed sign-ins, last 24 h</span></div>
+  <a class="stat" href="/admin/analytics?range=today"><span class="n"><%= k.visitors_today %></span><span class="l">Visitors today · <%= k.visitors_7d %> in 7 days</span></a>
+  <a class="stat" href="/admin/leads?range=7d"><span class="n"><%= k.leads_today %></span><span class="l">Leads today · <%= k.leads_7d %> in 7 days</span></a>
+  <a class="stat <%= k.orders_new ? 'warn' : '' %>" href="/admin/orders?status=new"><span class="n"><%= k.orders_new %></span><span class="l">New orders to answer · <%= k.orders_open %> in progress</span></a>
+  <a class="stat <%= k.reviews_pending ? 'warn' : '' %>" href="/admin/reviews"><span class="n"><%= k.reviews_pending %></span><span class="l">Reviews waiting for approval</span></a>
+  <a class="stat" href="/admin/search-console?days=7"><span class="n"><%= k.gsc_clicks_7d == null ? '—' : k.gsc_clicks_7d %></span><span class="l">Google clicks, last 7 days of data</span></a>
+  <a class="stat <%= k.failed_24h ? 'warn' : '' %>" href="/admin/audit?action=login."><span class="n"><%= k.failed_24h %></span><span class="l">Failed admin sign-ins, 24 h</span></a>
+</section>
+
+<section class="card">
+  <h2>Sites, last 7 days</h2>
+  <table>
+    <thead><tr><th>Site</th><th class="num">Visitors</th><th class="num">Leads</th><th class="num">Orders</th><th class="num">Google clicks</th><th class="num">Avg review</th></tr></thead>
+    <tbody>
+    <% perSite.forEach(function (s) { %>
+      <tr><td><a href="/admin/analytics?site=<%= s.site_domain %>"><%= s.site_domain %></a></td><td class="num"><%= s.visitors %></td><td class="num"><%= s.leads %></td><td class="num"><%= s.orders %></td><td class="num"><%= s.gsc_clicks == null ? '—' : s.gsc_clicks %></td><td class="num"><%= s.rating == null ? '—' : s.rating + '★' %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
 </section>
 
 <div class="grid2">
   <section class="card">
-    <h2>Sites</h2>
-    <table>
-      <thead><tr><th>Domain</th><th>Theme</th><th class="num">Reviews</th><th class="num">Avg rating</th></tr></thead>
-      <tbody>
-      <% perSite.forEach(function (s) { %>
-        <tr><td><a href="https://<%= s.domain %>/" target="_blank" rel="noopener"><%= s.domain %></a></td><td><%= s.theme %></td><td class="num"><%= s.reviews %></td><td class="num"><%= s.avg == null ? '—' : s.avg.toFixed(1) %></td></tr>
-      <% }) %>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="card">
-    <h2>Latest reviews</h2>
-    <% if (!latestReviews.length) { %><p class="muted">No reviews yet.</p><% } %>
+    <div class="row"><h2>New orders</h2><a href="/admin/orders">All orders →</a></div>
+    <% if (!newOrders.length) { %><p class="muted">Nothing new.</p><% } %>
     <ul class="list">
-    <% latestReviews.forEach(function (r) { %>
-      <li>
-        <div class="row"><strong><%= r.name || 'Anonymous' %></strong><span class="stars"><%= '★'.repeat(r.rating || 0) %></span></div>
-        <p class="clip"><%= r.review %></p>
-        <p class="meta"><%= r.domain %> · <%= fmt(r.submittedAt) %></p>
-      </li>
-    <% }) %>
+      <% newOrders.forEach(function (o) { %><li><a href="/admin/orders/<%= o.id %>"><strong><%= o.ref %></strong></a> · <%= o.name %> · <%= o.subject || '—' %><br><span class="meta"><%= o.site_domain %> · <%= fmt(o.created_at) %><%= o.deadline ? ' · due ' + o.deadline : '' %></span></li><% }) %>
     </ul>
-    <p class="meta">Moderation (approve, hide, reply) arrives in step 3.</p>
+    <% if (dueSoon.length) { %>
+      <h2 class="mt">Due within 3 days</h2>
+      <ul class="list">
+        <% dueSoon.forEach(function (o) { %><li><a href="/admin/orders/<%= o.id %>"><strong><%= o.ref %></strong></a> · <%= o.name %> · <span class="urgent">due <%= o.deadline %></span> · <%= ORDER_STATUSES[o.status] %></li><% }) %>
+      </ul>
+    <% } %>
+  </section>
+  <section class="card">
+    <div class="row"><h2>Latest leads</h2><a href="/admin/leads">All leads →</a></div>
+    <% if (!recentLeads.length) { %><p class="muted">No leads yet.</p><% } %>
+    <ul class="list">
+      <% recentLeads.forEach(function (l) { %><li><strong><%= EVENT_LABELS[l.type] || l.type %></strong><%= l.label && l.type === 'quote_submitted' ? ' ' + l.label : '' %> · <%= l.site_domain %><%= l.path %><br><span class="meta"><%= fmt(l.created_at) %><% if (l.visitor_id) { %> · <a href="/admin/visitors/<%= l.visitor_id %>">journey</a><% } %></span></li><% }) %>
+    </ul>
   </section>
 </div>
 
-<section class="card">
-  <div class="row"><h2>Recent admin activity</h2><a href="/admin/audit">Full audit log →</a></div>
-  <%- include('partials/audit-table', { entries: activity, compact: true }) %>
-</section>
+<div class="grid2">
+  <section class="card">
+    <div class="row"><h2>Reviews waiting</h2><a href="/admin/reviews">Moderate →</a></div>
+    <% if (!pendingReviews.length) { %><p class="muted">None waiting.</p><% } %>
+    <ul class="list">
+      <% pendingReviews.forEach(function (r) { %><li><div class="row"><strong><%= r.name %></strong><span class="stars"><%= '★'.repeat(r.rating) %></span></div><p class="clip"><%= r.body %></p><p class="meta"><%= r.site_domain %> · <%= fmt(r.submitted_at) %></p></li><% }) %>
+    </ul>
+  </section>
+  <section class="card">
+    <div class="row"><h2>Admin activity</h2><a href="/admin/audit">Audit log →</a></div>
+    <%- include('partials/audit-table', { entries: activity, compact: true }) %>
+  </section>
+</div>
 <%- include('partials/bottom') %>

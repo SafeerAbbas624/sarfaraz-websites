@@ -1,9 +1,10 @@
 <%- include('partials/top', { title: 'Admins' }) %>
 <div class="head">
   <h1>Admins</h1>
-  <p class="muted">People who can sign in to this panel. New admins must change their password and set up two-factor on first sign-in.</p>
+  <p class="muted">People who can sign in to this panel. New admins must replace their temporary password on first sign-in.</p>
 </div>
 <% if (ok) { %><p class="alert ok">Done: <%= ok.replace('-', ' ') %>.</p><% } %>
+<% if (typeof tempPassword !== 'undefined' && tempPassword) { %><p class="alert ok">New temporary password for <strong><%= tempPassword.email %></strong>: <code class="key"><%= tempPassword.password %></code><br>It is shown only once. Send it to them privately; they must change it when they sign in.</p><% } %>
 <% if (error) { %><p class="alert error" role="alert"><%= error %></p><% } %>
 <section class="card flush">
   <table>
@@ -15,7 +16,6 @@
         <td><%= u.role %></td>
         <td>
           <% if (u.disabled) { %><span class="pill off">Disabled</span><% } else if (locked) { %><span class="pill warn">Locked</span><% } else { %><span class="pill on">Active</span><% } %>
-          <% if (!u.totp_enabled) { %><span class="pill">2FA not set</span><% } %>
           <% if (u.must_change_password) { %><span class="pill">Temp password</span><% } %>
         </td>
         <td class="nowrap"><%= u.last_login_at ? fmt(u.last_login_at) : 'Never' %><br><span class="meta"><%= u.last_login_ip || '' %></span></td>
@@ -23,7 +23,7 @@
           <% function act(name, label) { %><form method="post" action="/admin/users/<%= u.id %>/<%= name %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="small"><%= label %></button></form><% } %>
           <% if (locked) act('unlock', 'Unlock'); %>
           <% if (!self) { %>
-            <% if (u.totp_enabled) act('reset-2fa', 'Reset 2FA'); %>
+            <% act('reset-password', 'Reset password'); %>
             <% if (u.disabled) { act('enable', 'Enable'); } else { act('disable', 'Disable'); } %>
           <% } else { %><span class="meta">You</span><% } %>
         </td>

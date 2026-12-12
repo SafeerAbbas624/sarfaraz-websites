@@ -1,0 +1,30 @@
+<%- include('partials/top') %>
+<div class="head">
+  <h1>Visitors</h1>
+  <p class="muted">Everyone who opened a page, newest first. Click a row to see the full journey.</p>
+</div>
+<%- include('partials/range', { extra: { leads: onlyLeads ? '1' : '' } }) %>
+<p class="filters"><a class="button small <%= onlyLeads ? '' : 'on' %>" href="?<%= new URLSearchParams({ range: f.range, site: f.site }) %>">Everyone</a> <a class="button small <%= onlyLeads ? 'on' : '' %>" href="?<%= new URLSearchParams({ range: f.range, site: f.site, leads: '1' }) %>">Only visitors who became leads</a></p>
+<section class="card flush">
+  <table class="clickable">
+    <thead><tr><th>Last seen</th><th>Site</th><th>Came from</th><th>Landing page</th><th class="num">Pages</th><th class="num">Time</th><th>Device</th><th>Place</th><th>IP</th><th>Lead</th></tr></thead>
+    <tbody>
+    <% visitors.forEach(function (v) { %>
+      <tr onclick="location.href='/admin/visitors/<%= v.visitor_id %>'">
+        <td class="nowrap"><a href="/admin/visitors/<%= v.visitor_id %>"><%= fmt(v.last_at) %></a></td>
+        <td><%= v.site_domain %></td>
+        <td><%= v.source %></td>
+        <td class="path" title="<%= v.landing %>"><%= v.landing %></td>
+        <td class="num"><%= v.views %></td>
+        <td class="num"><%= duration(Number(v.total_ms)) %></td>
+        <td class="nowrap"><%= v.device %> · <%= v.browser %> · <%= v.os %></td>
+        <td><%= v.place || '—' %></td>
+        <td class="nowrap"><%= v.ip || '—' %></td>
+        <td><% (v.lead_types ? v.lead_types.split(',') : []).forEach(function (t) { %><span class="pill on"><%= EVENT_LABELS[t] || t %></span><% }) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!visitors.length) { %><p class="muted pad">No visitors in this period yet.</p><% } %>
+</section>
+<%- include('partials/bottom') %>

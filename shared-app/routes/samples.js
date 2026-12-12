@@ -4,12 +4,9 @@ const mammoth = require('mammoth');
 const router = express.Router();
 
 const samples = require('../content/shared/samples');
-const comSamples = require('../content/com/samples');
-const techSamples = require('../content/tech/samples');
-const hubSamples = require('../content/hub/samples');
+const content = require('../lib/content');
 const { organizationSchema, breadcrumbSchema } = require('../content/shared/schema');
 
-const byKey = { com: comSamples, tech: techSamples, hub: hubSamples };
 const SAMPLES_DIR = path.join(__dirname, '..', 'public', 'samples');
 
 // Convert every docx sample to HTML once at startup and cache it in memory —
@@ -26,7 +23,7 @@ samples
 
 router.get('/samples/', (req, res) => {
   const site = res.locals.site;
-  const page = byKey[site.key];
+  const page = content.get(site.key, 'samples');
   res.render('pages/samples', {
     page,
     samples,

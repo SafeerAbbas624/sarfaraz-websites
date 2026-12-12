@@ -3,7 +3,11 @@
 // Set DATABASE_URL, e.g. postgres://csah:password@127.0.0.1:5432/csassignmenthelp
 // If it is not set, the public sites still run; only /admin is unavailable.
 
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Return DATE columns as 'YYYY-MM-DD' strings, so a date never shifts by a
+// day because of the server's time zone.
+types.setTypeParser(1082, (v) => v);
 const migrations = require('./migrations');
 
 let pool = null;

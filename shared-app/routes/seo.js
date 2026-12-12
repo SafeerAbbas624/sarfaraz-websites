@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const subjects = require('../content/shared/subjects');
 
-const STATIC_PATHS = ['/', '/services/', '/pricing/', '/samples/', '/case-studies/', '/about/', '/contact/', '/leave-a-review/'];
+const STATIC_PATHS = ['/', '/services/', '/pricing/', '/samples/', '/case-studies/', '/about/', '/contact/', '/get-a-quote/', '/leave-a-review/'];
 
 router.get('/sitemap.xml', (req, res) => {
   const site = res.locals.site;

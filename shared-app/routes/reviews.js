@@ -1,11 +1,13 @@
 const express = require('express');
 const router = express.Router();
 
-const comReview = require('../content/com/review');
-const techReview = require('../content/tech/review');
-const hubReview = require('../content/hub/review');
+const content = require('../lib/content');
+const db = require('../lib/db');
+const { visitorId } = require('../lib/tracking');
+const { notify } = require('../lib/notify');
 const { organizationSchema, breadcrumbSchema } = require('../content/shared/schema');
-const { appendReview, countReviews, MAX_STORED_REVIEWS } = require('../content/shared/reviews');
+const { addReview, countReviews, MAX_STORED_REVIEWS } = require('../content/shared/reviews');
+const { recordServerEvent } = require('./track');
 
 // Simple in-memory rate limit: at most RATE_MAX review posts per IP per window.
 // Resets when the app restarts, which is fine for stopping casual spam bursts.
@@ -33,11 +35,9 @@ setInterval(() => {
   }
 }, 10 * 60 * 1000).unref();
 
-const byKey = { com: comReview, tech: techReview, hub: hubReview };
-
 router.get('/leave-a-review/', (req, res) => {
   const site = res.locals.site;
-  const page = byKey[site.key];
+  const page = content.get(site.key, 'review');
   res.render('pages/leave-a-review', {
     page,
     submitted: req.query.submitted === '1',
@@ -49,43 +49,54 @@ router.get('/leave-a-review/', (req, res) => {
   });
 });
 
-router.post('/leave-a-review/', (req, res) => {
-  const str = (v) => (typeof v === 'string' ? v : '');
-  const name = str(req.body.name);
-  const course = str(req.body.course);
-  const rating = str(req.body.rating);
-  const review = str(req.body.review);
-  const hpCheck = req.body.hp_check;
+router.post('/leave-a-review/', async (req, res, next) => {
+  try {
+    const str = (v) => (typeof v === 'string' ? v : '');
+    const name = str(req.body.name);
+    const course = str(req.body.course);
+    const rating = str(req.body.rating);
+    const review = str(req.body.review);
+    const hpCheck = req.body.hp_check;
 
-  // Honeypot — real visitors never fill in this hidden field, bots often do.
-  // (Named away from anything autofill heuristics recognize, e.g. "website"/"url",
-  // which browsers/password managers used to fill in on real visitors, silently
-  // dropping their submissions while still showing the success screen.)
-  if (hpCheck) {
-    return res.redirect('/leave-a-review/?submitted=1');
+    // Honeypot — real visitors never fill in this hidden field, bots often do.
+    // (Named away from anything autofill heuristics recognize, e.g. "website"/"url",
+    // which browsers/password managers used to fill in on real visitors, silently
+    // dropping their submissions while still showing the success screen.)
+    if (hpCheck) {
+      return res.redirect('/leave-a-review/?submitted=1');
+    }
+
+    // Too many posts from this IP, or the store is full: show the normal
+    // thank-you screen so bots get no signal, but save nothing.
+    if (isRateLimited(req.ip) || (await countReviews()) >= MAX_STORED_REVIEWS) {
+      return res.redirect('/leave-a-review/?submitted=1');
+    }
+
+    const ratingNum = parseInt(rating, 10);
+    if (!review || !review.trim() || !ratingNum || ratingNum < 1 || ratingNum > 5) {
+      return res.redirect('/leave-a-review/?error=1');
+    }
+
+    const site = res.locals.site;
+    const entry = {
+      name: (name || '').trim().slice(0, 80) || 'Anonymous',
+      course: (course || '').trim().slice(0, 120),
+      rating: ratingNum,
+      review: review.trim().slice(0, 2000),
+      domain: site.domain,
+      submittedAt: new Date().toISOString(),
+      ip: req.ip,
+      userAgent: (req.get('user-agent') || '').slice(0, 400),
+      visitorId: db.isReady() ? await visitorId(req, site.domain) : null,
+    };
+    await addReview(entry);
+    await recordServerEvent(req, 'review_submitted', `${ratingNum}★ ${entry.name}`);
+    notify(`⭐ New ${ratingNum}-star review on ${site.domain} from ${entry.name} (waiting for approval):\n${entry.review.slice(0, 500)}`);
+
+    res.redirect('/leave-a-review/?submitted=1');
+  } catch (err) {
+    next(err);
   }
-
-  // Too many posts from this IP, or the store is full: show the normal
-  // thank-you screen so bots get no signal, but save nothing.
-  if (isRateLimited(req.ip) || countReviews() >= MAX_STORED_REVIEWS) {
-    return res.redirect('/leave-a-review/?submitted=1');
-  }
-
-  const ratingNum = parseInt(rating, 10);
-  if (!review || !review.trim() || !ratingNum || ratingNum < 1 || ratingNum > 5) {
-    return res.redirect('/leave-a-review/?error=1');
-  }
-
-  appendReview({
-    name: (name || '').trim().slice(0, 80) || 'Anonymous',
-    course: (course || '').trim().slice(0, 120),
-    rating: ratingNum,
-    review: review.trim().slice(0, 2000),
-    domain: res.locals.site.domain,
-    submittedAt: new Date().toISOString(),
-  });
-
-  res.redirect('/leave-a-review/?submitted=1');
 });
 
 module.exports = router;
