@@ -22,7 +22,8 @@ const sites = {
     themeLabel: 'Modern Tech',
     logo: '/img/logo-modern-tech.svg',
     brandName: 'CS Assignment Help',
-    tagline: 'Ship working code. Ace the grade.',
+    tagline: 'Programming and computer science assignment help from working developers.',
+    fonts: 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap',
     metaSuffix: 'CS Assignment Help | Programming & Computer Science Experts',
     ogImage: '/img/og-modern-tech.png',
     themeColor: '#f7f9fd',
@@ -36,7 +37,8 @@ const sites = {
     themeLabel: 'Academic Editorial',
     logo: '/img/logo-academic-editorial.svg',
     brandName: 'CS Assignment Help',
-    tagline: 'Scholarly rigor for every computer science assignment.',
+    tagline: 'Computer science tutoring with written explanations and references.',
+    fonts: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&display=swap',
     metaSuffix: 'CS Assignment Help | Academic Computer Science Tutors',
     ogImage: '/img/og-academic-editorial.png',
     themeColor: '#faf6ee',
@@ -50,7 +52,8 @@ const sites = {
     themeLabel: 'Fresh Minimal',
     logo: '/img/logo-fresh-minimal.svg',
     brandName: 'CS Assignment Help',
-    tagline: 'Friendly, reliable help for every CS assignment.',
+    tagline: 'Help with computer science coursework, one WhatsApp message away.',
+    fonts: 'https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600&display=swap',
     metaSuffix: 'CS Assignment Help | Your Computer Science Study Hub',
     ogImage: '/img/og-fresh-minimal.png',
     themeColor: '#0f9d78',
@@ -62,7 +65,8 @@ const sites = {
 const DEFAULT_SITE_KEY = 'csassignmenthelp.com';
 
 function resolveSite(hostname) {
-  const clean = (hostname || '').replace(/^www\./, '').split(':')[0];
+  // "<domain>.localhost" opens that site during local development.
+  const clean = (hostname || '').replace(/^www\./, '').split(':')[0].replace(/\.localhost$/, '');
   return sites[clean] || sites[DEFAULT_SITE_KEY];
 }
 

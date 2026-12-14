@@ -1,0 +1,16 @@
+<footer class="foot field">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-places">
+        <a href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp <%= site.contact.whatsappDisplay %></a>
+        <a href="<%= site.contact.mailto %>" data-track="email_click"><%= site.contact.email %></a>
+      </div>
+      <%- include('../../partials/footer-links') %>
+    </div>
+    <p class="foot-name" aria-hidden="true"><span data-fit>CS Assignment Help</span></p>
+    <div class="foot-legal">
+      <p>&copy; <%= new Date().getFullYear() %> <%= site.brandName %>. Archive photographs under Creative Commons, see <a href="/photo-credits/">photo credits</a>.</p>
+      <a href="#main">Back to top</a>
+    </div>
+  </div>
+</footer>

@@ -23,13 +23,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<% if (site.theme === 'modern-tech') { %>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<% } else if (site.theme === 'academic-editorial') { %>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
-<% } else { %>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<% } %>
+<link href="<%= site.fonts %>" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 
 <link rel="stylesheet" href="/css/base.css?v=<%= assetVersion %>">
 <link rel="stylesheet" href="/css/theme-<%= site.theme %>.css?v=<%= assetVersion %>">

@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Services | CS Assignment Help',
-  metaDescription: 'Everything our friendly team of tutors and developers can help with — from a single tricky function to a full capstone project.',
+  metaDescription: 'Everything our friendly team of tutors and developers can help with, from a single tricky function to a full capstone project.',
   hero: {
     headline: 'Here\'s How We Can Help',
     sub: 'Pick whatever fits your assignment, or just tell us what you\'re stuck on and we\'ll figure out the rest together.',
@@ -8,12 +8,12 @@ module.exports = {
   services: [
     {
       title: 'Programming Assignments',
-      desc: 'Python, Java, C/C++, PHP, JavaScript, and MATLAB assignments — small exercises or bigger multi-part projects.',
+      desc: 'Python, Java, C/C++, PHP, JavaScript, and MATLAB assignments, small exercises or bigger multi-part projects.',
       bullets: ['Clear, friendly comments in the code', 'Matched to what your course is teaching', 'Tested so it actually runs'],
     },
     {
       title: 'Data Structures & Algorithms',
-      desc: 'Trees, graphs, sorting, dynamic programming — implemented and explained so it actually makes sense.',
+      desc: 'Trees, graphs, sorting, dynamic programming, implemented and explained so it actually makes sense.',
       bullets: ['Complexity explained simply', 'Edge cases covered', 'Happy to walk you through it'],
     },
     {
@@ -23,7 +23,7 @@ module.exports = {
     },
     {
       title: 'Web & Mobile Development',
-      desc: 'Full projects — front end, back end, database — plus native and cross-platform apps.',
+      desc: 'Full projects, front end, back end, database, plus native and cross-platform apps.',
       bullets: ['React, Node.js, Django/Flask', 'Android and Flutter builds', 'A working demo, not just code'],
     },
     {
@@ -33,7 +33,7 @@ module.exports = {
     },
     {
       title: 'Cybersecurity & Ethical Hacking',
-      desc: 'Lab-based security assignments — scanning, secure coding, and reporting, kept within academic scope.',
+      desc: 'Lab-based security assignments, scanning, secure coding, and reporting, kept within academic scope.',
       bullets: ['OWASP-style write-ups', 'Reporting made clear', 'Strictly lab-environment scope'],
     },
     {

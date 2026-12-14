@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Case Studies | CS Assignment Help',
-  metaDescription: 'A few real examples of computer science assignments we\'ve helped students finish — from machine learning to full web apps.',
+  metaDescription: 'A few real examples of computer science assignments we\'ve helped students finish, from machine learning to full web apps.',
   hero: {
     headline: 'Some Recent Wins',
     sub: 'A taste of what we help with week to week. Details kept general so no one\'s assignment gets identified.',
@@ -8,7 +8,7 @@ module.exports = {
   cases: [
     {
       title: 'Predicting Delivery Delays with Python',
-      summary: 'Built a regression model to predict delivery delays from a regional sales dataset — cleaned the data, engineered features, and wrote up the results clearly.',
+      summary: 'Built a regression model to predict delivery delays from a regional sales dataset, cleaned the data, engineered features, and wrote up the results clearly.',
       stack: ['Python', 'Pandas', 'Scikit-Learn', 'Matplotlib'],
       outcome: 'Delivered with a tidy notebook and plain-English summary, two days before the deadline.',
     },

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: null, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %> site-com home">
+<%- include('../../partials/header') %>
+<main id="main">
+
+  <%# First screen: the statement alone, sentence and action on one baseline. %>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <h1 class="statement">
+        <span class="mask-line l1"><span style="--i:0"><%= page.hero.lines[0] %></span></span>
+        <span class="mask-line l2"><span style="--i:1"><%= page.hero.lines[1] %></span></span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-sub"><%= page.hero.sub %></p>
+        <a class="btn" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click"><%= page.hero.ctaText %></a>
+      </div>
+    </div>
+  </section>
+
+  <%# The live thing: the deadline decides the delivery, and writes the message. %>
+  <section class="deadline field-lime" id="deadline">
+    <div class="wrap grid">
+      <div class="dl-copy">
+        <h2 data-reveal><%= page.deadline.heading %></h2>
+        <p class="lead" data-reveal style="--i:1"><%= page.deadline.intro %></p>
+      </div>
+      <div class="dl-form" data-deadline data-reveal style="--i:2">
+        <label>Subject
+          <select name="subject"><% subjects.forEach(function (s) { %><option><%= s.name %></option><% }) %><option>Something else</option></select>
+        </label>
+        <label>Due
+          <input type="datetime-local" name="due" required>
+        </label>
+        <output class="dl-result" aria-live="polite">
+          <span class="dl-hours">Choose a date</span>
+          <span class="dl-fit">and you will see which delivery fits.</span>
+        </output>
+        <a class="btn btn-ink dl-send" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click" data-wa="<%= site.contact.whatsappNumber %>">Send this on WhatsApp</a>
+        <p class="dl-msg" data-msg>Hi! I need help with a CS assignment.</p>
+      </div>
+    </div>
+  </section>
+
+  <%# Subjects as a line-up at one type size. %>
+  <section class="section lineup" id="subjects">
+    <div class="wrap">
+      <h2 class="lineup-head" data-reveal><%= page.subjectsHeading %></h2>
+      <table class="lineup-table">
+        <thead class="sr-only"><tr><th>Subject</th><th>Kind</th><th>For example</th><th>Page</th></tr></thead>
+        <tbody>
+        <% subjects.forEach(function (s, i) { %>
+          <tr data-reveal style="--i:<%= i % 6 %>">
+            <td class="n"><a href="/<%= s.slug %>/"><%= s.name %></a></td>
+            <td class="k"><%= s.category === 'Programming Language' ? 'Language' : 'Subject' %></td>
+            <td class="e"><%= s.topics[0].split(':')[0] %></td>
+            <td class="go"><a href="/<%= s.slug %>/" aria-label="<%= s.name %> assignment help">Read</a></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <%# A room of machines, full bleed, between two type sections. %>
+  <figure class="bleed">
+    <div class="bleed-img"><img class="drift" src="<%= photos[1].src %>" alt="<%= photos[1].alt %>" width="1600" height="1068" loading="lazy"></div>
+  </figure>
+
+  <%# How it works: four lines that step across the page. %>
+  <section class="section stairs" id="how">
+    <div class="wrap">
+      <h2 class="sr-only">How it works</h2>
+      <ol class="stairs-list" role="list">
+        <% page.steps.forEach(function (s, i) { %>
+          <li class="s<%= i + 1 %>" data-reveal style="--i:<%= i %>"><p class="stair-line"><%= s.line %></p><p class="stair-text"><%= s.text %></p></li>
+        <% }) %>
+      </ol>
+      <figure class="photo stairs-photo" data-reveal><img src="<%= photos[0].src %>" alt="<%= photos[0].alt %>" width="1600" height="1310" loading="lazy"><figcaption><%= photos[0].alt %>.</figcaption></figure>
+    </div>
+  </section>
+
+  <%# A real review, spread edge to edge (only when there is one). %>
+  <% if (testimonials.length) { var t = testimonials[0]; var words = t.text.replace(/\s+/g, ' ').trim().split(' '); %>
+  <section class="spread field-paper" id="reviews">
+    <div class="wrap">
+      <h2 class="sr-only">A student review</h2>
+      <blockquote class="spread-quote" data-reveal>
+        <% var per = words.length <= 6 ? 3 : Math.ceil(words.length / 3); for (var j = 0; j < words.length; j += per) { var line = words.slice(j, j + per); %>
+          <span class="spread-line"><% line.forEach(function (w, k) { %><span><%= (j === 0 && k === 0 ? '“' : '') + w + (j + k === words.length - 1 ? '”' : '') %></span><% }) %></span>
+        <% } %>
+      </blockquote>
+      <p class="spread-by" data-reveal style="--i:1"><span><%= t.name %></span><span><%= t.context %></span><span><%= '★'.repeat(Math.max(1, Math.min(5, t.rating || 5))) %></span></p>
+      <% if (testimonials.length > 1) { %><p class="spread-more" data-reveal><a class="text-link" href="/leave-a-review/">Leave a review</a> · <%= testimonials.length %> reviews from students so far</p><% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <%# Pricing as a large table. %>
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <%- include('../../partials/compare', { tiers: tiers, heading: page.pricingHeading }) %>
+      <p class="after-table" data-reveal>Prices depend on the brief, the subject and the deadline, so every quote is written for you. <a class="text-link" href="/pricing/">How pricing works</a></p>
+    </div>
+  </section>
+
+  <%# Three pictures of the trade's history, side by side. %>
+  <section class="strip" aria-label="From the history of computing">
+    <% [photos[2], photos[3], photos[4]].forEach(function (p, i) { %>
+      <figure class="photo" data-reveal style="--i:<%= i %>"><img src="<%= p.src %>" alt="<%= p.alt %>" width="800" height="600" loading="lazy"><figcaption><%= p.alt %></figcaption></figure>
+    <% }) %>
+  </section>
+
+  <%- include('../../partials/faq', { faqHeading: page.faqHeading, faqs: page.faqs }) %>
+
+  <%# The close: a question at both edges and two ways to answer it. %>
+  <section class="ask" id="contact">
+    <div class="wrap ask-inner">
+      <h2 class="ask-q"><span class="mask-line"><span><%= page.close.lines[0] %></span></span><span class="mask-line"><span style="--i:1"><%= page.close.lines[1] %></span></span></h2>
+      <div class="ask-row" data-reveal>
+        <a class="btn" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a>
+        <span class="or">or</span>
+        <a class="btn btn-paper" href="/get-a-quote/">Quote form</a>
+      </div>
+      <p class="ask-note" data-reveal style="--i:1"><%= page.close.sub %></p>
+    </div>
+  </section>
+
+</main>
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>
+<script>
+(function () {
+  // Deadline picker: hours left decide which package fits; the message is written for the student.
+  var form = document.querySelector('[data-deadline]');
+  if (!form) return;
+  var sel = form.querySelector('select'), due = form.querySelector('input'), hours = form.querySelector('.dl-hours'), fit = form.querySelector('.dl-fit');
+  var send = form.querySelector('.dl-send'), msgEl = form.querySelector('[data-msg]'), num = send.getAttribute('data-wa');
+  var d = new Date(Date.now() + 3 * 864e5); d.setMinutes(0, 0, 0); d.setHours(17);
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  due.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':00';
+  due.min = new Date(Date.now() + 36e5).toISOString().slice(0, 16);
+  function update() {
+    var when = new Date(due.value);
+    if (isNaN(when)) return;
+    var h = Math.round((when - Date.now()) / 36e5);
+    var pkg;
+    if (h <= 0) { hours.textContent = 'That date has passed'; fit.textContent = 'Pick a time in the future.'; return; }
+    if (h < 24) pkg = 'Under 24 hours: message us first so we can confirm it is possible.';
+    else if (h < 48) pkg = 'Fits Premium, our 24-hour delivery.';
+    else if (h < 72) pkg = 'Fits Standard, our 48-hour delivery.';
+    else pkg = 'Fits Basic, our 72-hour delivery, or any faster package.';
+    hours.textContent = h < 48 ? h + ' hours left' : Math.floor(h / 24) + ' days, ' + (h % 24) + ' hours left';
+    fit.textContent = pkg;
+    var text = 'Hi! I need help with a ' + sel.value + ' assignment. It is due ' + when.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.';
+    msgEl.textContent = text;
+    send.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+  }
+  sel.addEventListener('change', update); due.addEventListener('input', update); update();
+})();
+</script>
+</body>
+</html>

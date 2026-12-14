@@ -1,3 +1,4 @@
 secrets/
 **/secrets/
 node_modules/
+.taste-skill/

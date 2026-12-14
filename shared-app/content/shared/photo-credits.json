@@ -1,0 +1,137 @@
+{
+  "keypunch-deck-assembly": {
+    "src": "/img/archive/keypunch-deck-assembly.jpg",
+    "title": "IBM keypunch deck and program listing for Assembly language student program at New York University 1979",
+    "creator": "Jonathan Schilling",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=124713011",
+    "via": "Wikimedia Commons"
+  },
+  "keypunch-deck-cobol": {
+    "src": "/img/archive/keypunch-deck-cobol.jpg",
+    "title": "IBM keypunch deck for Cobol student program at New York University 1979",
+    "creator": "Jonathan Schilling",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=123089173",
+    "via": "Wikimedia Commons"
+  },
+  "keypunching-students": {
+    "src": "/img/archive/keypunching-students.jpg",
+    "title": "Keypunching at Texas A&M",
+    "creator": "Cushing Memorial Library and Archives, Texas A&M",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=17397695",
+    "via": "Wikimedia Commons"
+  },
+  "keypunch-machines": {
+    "src": "/img/archive/keypunch-machines.jpg",
+    "title": "IBM Keypunch Machines in use",
+    "creator": "born1945",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=17107625",
+    "via": "Wikimedia Commons"
+  },
+  "ibm-1401-lab": {
+    "src": "/img/archive/ibm-1401-lab.jpg",
+    "title": "IBM 1401 Demo Lab, Computer History Museum, California",
+    "creator": "Francisco Antunes",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=104449847",
+    "via": "Wikimedia Commons"
+  },
+  "ibm-1401-lab-2": {
+    "src": "/img/archive/ibm-1401-lab-2.jpg",
+    "title": "IBM 1401 lab",
+    "creator": "Marcin Wichary",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=17267381",
+    "via": "Wikimedia Commons"
+  },
+  "hollerith-census": {
+    "src": "/img/archive/hollerith-census.jpg",
+    "title": "Hollerith census machine at CHM by Tomwsulcer",
+    "creator": "Tomwsulcer",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=46063689",
+    "via": "Wikimedia Commons"
+  },
+  "eniac-penn": {
+    "src": "/img/archive/eniac-penn.jpg",
+    "title": "ENIAC Penn1",
+    "creator": "The original uploader was TexasDex at English Wikipedia.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=6557095",
+    "via": "Wikimedia Commons"
+  },
+  "eniac-function-table": {
+    "src": "/img/archive/eniac-function-table.jpg",
+    "title": "ENIAC function table at Aberdeen",
+    "creator": "Bubba73 (Jud McCranie)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=28343792",
+    "via": "Wikimedia Commons"
+  },
+  "graz-library": {
+    "src": "/img/archive/graz-library.jpg",
+    "title": "Graz University-Library reading-room",
+    "creator": "Dr. Marcus Gossler",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=352545",
+    "via": "Wikimedia Commons"
+  },
+  "yale-library": {
+    "src": "/img/archive/yale-library.jpg",
+    "title": "Yale Law School Library Reading Room (L3)",
+    "creator": "PENG Yanan (Neo-Jay)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=1177377",
+    "via": "Wikimedia Commons"
+  },
+  "bristol-library": {
+    "src": "/img/archive/bristol-library.jpg",
+    "title": "Bristol Central Library reading room",
+    "creator": "NotFromUtrecht",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=7400006",
+    "via": "Wikimedia Commons"
+  },
+  "colossus": {
+    "src": "/img/archive/colossus.jpg",
+    "title": "Colossus (49759983957)",
+    "creator": "Mike McBey",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=99893579",
+    "via": "Wikimedia Commons"
+  },
+  "carnegie-library": {
+    "src": "/img/archive/carnegie-library.jpg",
+    "title": "Carnegie Library (Syracuse University) 02",
+    "creator": "Kiran891",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=133210391",
+    "via": "Wikimedia Commons"
+  },
+  "ibm-1401-backplane": {
+    "src": "/img/archive/ibm-1401-backplane.jpg",
+    "title": "IBM 1401 backplane",
+    "creator": "ArnoldReinhold",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=47097289",
+    "via": "Wikimedia Commons"
+  }
+}

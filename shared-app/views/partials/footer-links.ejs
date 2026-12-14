@@ -1,0 +1,12 @@
+<div class="f-col">
+  <p class="f-label">Pages</p>
+  <a href="/services/">Services</a><a href="/pricing/">Pricing</a><a href="/samples/">Samples</a><a href="/case-studies/">Case studies</a><a href="/about/">About</a><a href="/get-a-quote/">Get a quote</a>
+</div>
+<div class="f-col">
+  <p class="f-label">Subjects</p>
+  <% navSubjects.slice(0, 6).forEach(function (s) { %><a href="/<%= s.slug %>/"><%= s.name %></a><% }) %>
+</div>
+<div class="f-col">
+  <p class="f-label">Students</p>
+  <a href="/leave-a-review/">Leave a review</a><a href="/contact/">Contact</a><a href="/photo-credits/">Photo credits</a>
+</div>

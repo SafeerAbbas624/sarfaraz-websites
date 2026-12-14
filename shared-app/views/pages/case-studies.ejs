@@ -1,37 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: typeof keywordsList !== 'undefined' ? keywordsList : null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <h1><%= page.hero.headline %></h1>
-      <p class="hero-sub"><%= page.hero.sub %></p>
-    </div>
-  </section>
-
-  <section class="case-studies-section">
-    <div class="container case-studies-grid">
-      <% page.cases.forEach(function(c) { %>
-        <article class="case-card">
-          <h3><%= c.title %></h3>
-          <p><%= c.summary %></p>
-          <div class="case-stack">
-            <% c.stack.forEach(function(s) { %><span class="tag"><%= s %></span><% }) %>
-          </div>
-          <p class="case-outcome"><strong>Outcome:</strong> <%= c.outcome %></p>
-        </article>
-      <% }) %>
-    </div>
-  </section>
-
-  <%- include('../partials/cta-banner', { cta: page.cta }) %>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.hero.headline, sub: page.hero.sub, photo: pagePhoto('caseStudies') }) %>
+<section class="section">
+  <div class="wrap rows">
+    <% page.cases.forEach(function (c) { %>
+    <article class="row" data-reveal><h3><%= c.title %></h3><div class="body"><p><%= c.summary %></p><p class="detail"><%= c.outcome %></p><ul class="bullets"><% c.stack.forEach(function (s) { %><li><%= s %></li><% }) %></ul></div></article>
+    <% }) %>
+  </div>
+</section>
+<%- include('../partials/cta-banner', { cta: page.cta }) %>
 </main>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>
 </body>

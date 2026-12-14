@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Leave a Review | CS Assignment Help',
-  metaDescription: 'Let us know how we did — your review helps other students find us.',
+  metaDescription: 'Let us know how we did, your review helps other students find us.',
   hero: {
     headline: 'Tell Us How We Did',
     sub: 'If we helped you out, a quick review would mean the world to us.',

@@ -1,0 +1,22 @@
+<%# The three packages compared in one table (cards on a phone). Args: tiers, heading %>
+<% var rows = [['Delivery', function (t) { return t.delivery; }], ['Revisions', function (t) { return t.revisions; }], ['Best for', function (t) { return t.tagline.replace(/^Most popular, /i, ''); }], ['Also included', function (t) { return t.features.join(', '); }]]; %>
+<div class="compare-wrap" data-reveal>
+  <table class="compare">
+    <thead><tr><th scope="col"><%= typeof heading !== 'undefined' && heading ? heading : 'Packages' %></th>
+      <% tiers.forEach(function (t) { %><th scope="col" class="<%= t.highlighted ? 'pick' : '' %>"><%= t.name %><span class="sub">Price on request</span></th><% }) %>
+    </tr></thead>
+    <tbody>
+      <% rows.forEach(function (r) { %><tr><th scope="row"><%= r[0] %></th><% tiers.forEach(function (t) { %><td class="<%= t.highlighted ? 'pick' : '' %>"><%= r[1](t) %></td><% }) %></tr><% }) %>
+    </tbody>
+    <tfoot><tr><td></td><% tiers.forEach(function (t) { %><td class="<%= t.highlighted ? 'pick' : '' %>"><a class="btn <%= t.highlighted ? 'btn-ink' : '' %>" href="<%= site.contact.whatsappLink('Hi! I would like a quote for the ' + t.name + ' package.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">Ask for <%= t.name %></a></td><% }) %></tr></tfoot>
+  </table>
+  <div class="compare-cards">
+    <% tiers.forEach(function (t) { %>
+    <div class="compare-card <%= t.highlighted ? 'pick' : '' %>">
+      <h3><%= t.name %></h3>
+      <dl><% rows.forEach(function (r) { %><div><dt><%= r[0] %></dt><dd><%= r[1](t) %></dd></div><% }) %></dl>
+      <a class="btn <%= t.highlighted ? 'btn-ink' : '' %>" href="<%= site.contact.whatsappLink('Hi! I would like a quote for the ' + t.name + ' package.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">Ask for <%= t.name %></a>
+    </div>
+    <% }) %>
+  </div>
+</div>

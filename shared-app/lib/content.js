@@ -108,7 +108,12 @@ async function saveSettings(domain, value) {
 
 const SITE_KEYS = Object.values(sites).map((s) => s.key);
 
+// Generated subject pages for one site (slug -> page content).
+function subjectPages(siteKey) {
+  return require(`../content/${siteKey}/subjects`);
+}
+
 module.exports = {
   PAGES, SITE_KEYS, load, get, isOverridden, defaultContent, siteSettings, applySettings,
-  saveOverride, resetOverride, saveSettings,
+  saveOverride, resetOverride, saveSettings, subjectPages,
 };

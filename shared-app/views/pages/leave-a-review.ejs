@@ -1,60 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: page.keywords || null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <h1><%= page.hero.headline %></h1>
-      <p class="hero-sub"><%= page.hero.sub %></p>
-    </div>
-  </section>
-
-  <section class="review-form-section">
-    <div class="container review-form-wrap">
-      <% if (submitted) { %>
-        <div class="review-success">
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
-          <h2><%= page.successTitle %></h2>
-          <p><%= page.successMessage %></p>
-          <a class="btn btn-primary" href="/">Back to Home</a>
-        </div>
-      <% } else { %>
-        <% if (formError) { %>
-          <p class="review-form-error"><%= page.errorMessage %></p>
-        <% } %>
-        <form class="review-form" action="/leave-a-review/" method="POST">
-          <input type="text" name="hp_check" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <label class="field-label">Your rating</label>
-          <div class="star-rating">
-            <input type="radio" id="star5" name="rating" value="5"><label for="star5">&#9733;</label>
-            <input type="radio" id="star4" name="rating" value="4"><label for="star4">&#9733;</label>
-            <input type="radio" id="star3" name="rating" value="3"><label for="star3">&#9733;</label>
-            <input type="radio" id="star2" name="rating" value="2"><label for="star2">&#9733;</label>
-            <input type="radio" id="star1" name="rating" value="1"><label for="star1">&#9733;</label>
-          </div>
-
-          <label class="field-label" for="name">Name (optional)</label>
-          <input type="text" id="name" name="name" class="text-field" placeholder="e.g. Ahmed R.">
-
-          <label class="field-label" for="course">University / Course (optional)</label>
-          <input type="text" id="course" name="course" class="text-field" placeholder="e.g. BSc Computer Science">
-
-          <label class="field-label" for="review">Your review</label>
-          <textarea id="review" name="review" class="text-field" rows="5" placeholder="Tell us about your experience..." required></textarea>
-
-          <button type="submit" class="btn btn-primary btn-lg review-submit">Submit Review</button>
-        </form>
-      <% } %>
-    </div>
-  </section>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.hero.headline, sub: page.hero.sub }) %>
+<section class="section form-section">
+  <div class="wrap form-wrap">
+    <aside class="form-aside" data-reveal>
+      <h2>Read before it goes up</h2>
+      <p>Every review is read by a person before it appears on the site. We publish honest reviews, good or bad, and may reply to them in public.</p>
+    </aside>
+    <% if (submitted) { %>
+    <div class="done" role="status"><h2><%= page.successTitle %></h2><p><%= page.successMessage %></p><div class="actions"><a class="btn" href="/">Back to the home page</a></div></div>
+    <% } else { %>
+    <form class="form" action="/leave-a-review/" method="POST">
+      <% if (formError) { %><p class="form-error" role="alert"><%= page.errorMessage %></p><% } %>
+      <input type="text" name="hp_check" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <fieldset class="stars-input">
+        <legend>Your rating</legend>
+        <input type="radio" id="star5" name="rating" value="5"><label for="star5" title="5 stars">★<span class="sr-only">5 stars</span></label>
+        <input type="radio" id="star4" name="rating" value="4"><label for="star4" title="4 stars">★<span class="sr-only">4 stars</span></label>
+        <input type="radio" id="star3" name="rating" value="3"><label for="star3" title="3 stars">★<span class="sr-only">3 stars</span></label>
+        <input type="radio" id="star2" name="rating" value="2"><label for="star2" title="2 stars">★<span class="sr-only">2 stars</span></label>
+        <input type="radio" id="star1" name="rating" value="1"><label for="star1" title="1 star">★<span class="sr-only">1 star</span></label>
+      </fieldset>
+      <div class="pair">
+        <label>Name (optional)<input type="text" name="name" maxlength="100" placeholder="First name and initial"></label>
+        <label>University or course (optional)<input type="text" name="course" maxlength="150" placeholder="BSc Computer Science"></label>
+      </div>
+      <label>Your review<textarea name="review" rows="5" maxlength="2000" required placeholder="What did you need, and how did it go?"></textarea></label>
+      <button type="submit" class="btn">Send review</button>
+    </form>
+    <% } %>
+  </div>
+</section>
 </main>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>
 </body>

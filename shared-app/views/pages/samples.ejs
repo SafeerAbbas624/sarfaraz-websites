@@ -1,92 +1,71 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: page.keywords || null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <h1><%= page.hero.headline %></h1>
-      <p class="hero-sub"><%= page.hero.sub %></p>
-    </div>
-  </section>
-
-  <section class="samples-section">
-    <div class="container samples-grid">
-      <% samples.forEach(function(s) { %>
-        <button
-          type="button" data-track="sample_preview"
-          class="sample-card"
-          data-title="<%= s.title %>"
-          data-preview-url="<%= s.type === 'pdf' ? '/samples/' + s.file : '/samples/preview/' + s.slug %>"
-          data-download-url="/samples/<%= s.file %>"
-        >
-          <span class="sample-filetype"><%= s.type %></span>
-          <h3><%= s.title %></h3>
-          <p class="sample-subject"><%= s.subject %></p>
-          <p class="sample-desc"><%= s.description %></p>
-          <span class="sample-open">Open full document &rarr;</span>
-        </button>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.hero.headline, sub: page.hero.sub, photo: pagePhoto('samples') }) %>
+<section class="section">
+  <div class="wrap">
+    <h2 class="sr-only">Sample documents</h2>
+    <div class="docs">
+      <% samples.forEach(function (s, i) { %>
+      <button type="button" data-track="sample_preview" class="doc-row" data-reveal style="--i:<%= i % 4 %>"
+        data-title="<%= s.title %>" data-preview-url="<%= s.type === 'pdf' ? '/samples/' + s.file : '/samples/preview/' + s.slug %>" data-download-url="/samples/<%= s.file %>">
+        <span class="t"><%= s.title %></span>
+        <span class="s"><%= s.subject %><span class="k"><%= s.type.toUpperCase() %> · open preview</span></span>
+        <span class="d"><%= s.description %></span>
+      </button>
       <% }) %>
     </div>
-  </section>
-
-  <%- include('../partials/cta-banner', { cta: page.cta }) %>
+  </div>
+</section>
+<%- include('../partials/cta-banner', { cta: page.cta }) %>
 </main>
-
 <%- include('../partials/footer') %>
-
+<%- include('../partials/scripts') %>
 <div class="sample-modal" id="sampleModal" aria-hidden="true">
   <div class="sample-modal-backdrop" data-close-modal></div>
   <div class="sample-modal-panel" role="dialog" aria-modal="true" aria-labelledby="sampleModalTitle">
     <div class="sample-modal-header">
       <h2 id="sampleModalTitle">Document preview</h2>
       <div class="sample-modal-actions">
-        <a id="sampleModalDownload" class="btn btn-outline" href="#" download>Download Original</a>
+        <a id="sampleModalDownload" class="btn" href="#" download>Download</a>
         <button type="button" class="sample-modal-close" data-close-modal aria-label="Close preview">&times;</button>
       </div>
     </div>
     <iframe id="sampleModalFrame" class="sample-modal-frame" title="Sample document preview"></iframe>
   </div>
 </div>
-
-<%- include('../partials/scripts') %>
 <script>
   (function () {
     var modal = document.getElementById('sampleModal');
     var frame = document.getElementById('sampleModalFrame');
     var titleEl = document.getElementById('sampleModalTitle');
     var downloadEl = document.getElementById('sampleModalDownload');
-
-    function openModal(previewUrl, downloadUrl, title) {
-      titleEl.textContent = title;
-      downloadEl.href = downloadUrl;
-      frame.src = previewUrl;
+    var last = null;
+    function openModal(card) {
+      last = card;
+      titleEl.textContent = card.dataset.title;
+      downloadEl.href = card.dataset.downloadUrl;
+      frame.src = card.dataset.previewUrl;
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      modal.querySelector('.sample-modal-close').focus();
     }
     function closeModal() {
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
       frame.src = 'about:blank';
       document.body.style.overflow = '';
+      if (last) last.focus();
     }
-
-    document.querySelectorAll('.sample-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        openModal(card.dataset.previewUrl, card.dataset.downloadUrl, card.dataset.title);
-      });
-    });
-    document.querySelectorAll('[data-close-modal]').forEach(function (el) {
-      el.addEventListener('click', closeModal);
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
-    });
+    document.querySelectorAll('.doc-row').forEach(function (card) { card.addEventListener('click', function () { openModal(card); }); });
+    document.querySelectorAll('[data-close-modal]').forEach(function (el) { el.addEventListener('click', closeModal); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
   })();
 </script>
 </body>

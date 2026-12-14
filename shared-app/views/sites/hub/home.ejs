@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: null, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %> site-hub home">
+<%- include('../../partials/header') %>
+<main id="main">
+
+  <%# First screen: the headline over a stack of file folders, one per section. %>
+  <section class="desk">
+    <div class="wrap desk-head">
+      <h1 class="desk-title"><span class="mask-line"><span><%= page.hero.headline %></span></span></h1>
+      <p class="desk-sub" data-reveal style="--i:1"><%= page.hero.sub %></p>
+    </div>
+    <nav class="folders" aria-label="On this page">
+      <% var targets = ['#subjects', '#how', '#request', '#questions', '#say-hi']; %>
+      <% page.hero.folders.forEach(function (f, i) { %>
+        <a class="folder f<%= i %>" href="<%= targets[i] %>"><span class="tab"><%= f %></span></a>
+      <% }) %>
+      <div class="folder front">
+        <span class="tab">Start here</span>
+        <div class="front-inner">
+          <a class="btn" href="#request"><%= page.hero.ctaText %></a>
+          <figure class="front-photo"><img src="<%= photos[0].src %>" alt="<%= photos[0].alt %>" width="1600" height="1275" fetchpriority="high"></figure>
+        </div>
+      </div>
+    </nav>
+  </section>
+
+  <%# Subjects: an index; pointing at a name shows its topics in one frame. %>
+  <section class="section index-section" id="subjects">
+    <div class="wrap grid">
+      <h2 class="index-head" data-reveal><%= page.subjectsHeading %></h2>
+      <ul class="index" data-index>
+        <% subjects.forEach(function (s, i) { %>
+        <li>
+          <a href="/<%= s.slug %>/" data-i="<%= i %>"><%= s.name %></a>
+          <div class="index-topics"><p class="it-name"><%= s.name %></p><ul><% s.topics.slice(0, 5).forEach(function (t) { %><li><%= t %></li><% }) %></ul><span class="text-link">Open the <%= s.name %> page</span></div>
+        </li>
+        <% }) %>
+      </ul>
+      <div class="index-frame" aria-hidden="true">
+        <figure class="photo"><img src="<%= photos[4].src %>" alt="" width="1600" height="1444" loading="lazy"></figure>
+        <div class="index-preview" data-preview></div>
+      </div>
+    </div>
+  </section>
+
+  <%# How it works: an itinerary printed on a slip, on a photograph of a computer room. %>
+  <section class="trip" id="how">
+    <img class="trip-bg drift" src="<%= photos[2].src %>" alt="<%= photos[2].alt %>" width="1600" height="1066" loading="lazy">
+    <div class="wrap grid trip-inner">
+      <div class="trip-copy">
+        <h2 data-reveal><%= page.trip.heading %></h2>
+        <p data-reveal style="--i:1"><%= page.trip.intro %></p>
+      </div>
+      <div class="slip" data-reveal style="--i:2">
+        <% page.trip.groups.forEach(function (g) { %>
+          <p class="slip-when"><%= g.when %></p>
+          <% g.rows.forEach(function (r) { %><p class="slip-row"><span><%= r[0] %></span><span class="dots"></span><span><%= r[1] %></span></p><% }) %>
+        <% }) %>
+        <p class="slip-total"><span><%= page.trip.result[0] %></span><span><%= page.trip.result[1] %></span></p>
+      </div>
+    </div>
+  </section>
+
+  <%# The live thing: choose what you need and the receipt becomes your message. %>
+  <section class="section request" id="request">
+    <div class="wrap grid">
+      <div class="req-form" data-reveal>
+        <h2><%= page.request.heading %></h2>
+        <p><%= page.request.intro %></p>
+        <div class="form" data-request data-wa="<%= site.contact.whatsappNumber %>">
+          <label>Subject<select name="subject"><% subjects.forEach(function (s) { %><option><%= s.name %></option><% }) %><option>Something else</option></select></label>
+          <label>What is it?<select name="kind"><option>Coding assignment</option><option>Report or essay</option><option>Project</option><option>Lab or exercises</option><option>Exam revision help</option></select></label>
+          <label>Deadline<input type="date" name="due"></label>
+          <fieldset class="extras"><legend>Extras</legend>
+            <% tiers.forEach(function (t) { t.features.slice(0, 1).forEach(function (f) { %><label class="tick"><input type="checkbox" value="<%= f %>"> <%= f %></label><% }) }) %>
+          </fieldset>
+        </div>
+      </div>
+      <div class="receipt-wrap">
+        <div class="receipt" data-reveal style="--i:1">
+          <p class="r-name"><%= site.brandName %></p>
+          <p class="r-row"><span>Subject</span><span data-r="subject">Python</span></p>
+          <p class="r-row"><span>Type</span><span data-r="kind">Coding assignment</span></p>
+          <p class="r-row"><span>Due</span><span data-r="due">Pick a date</span></p>
+          <div data-r="extras"></div>
+          <p class="r-row"><span>Delivery</span><span data-r="pkg">Basic, 72 hours</span></p>
+          <p class="r-total"><span>Price</span><span>Free quote</span></p>
+        </div>
+        <a class="btn r-send" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">Send it on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <%# Real reviews on paper slips (only when there are some). %>
+  <% if (testimonials.length) { %>
+  <section class="section slips-section" id="reviews">
+    <div class="wrap">
+      <h2 data-reveal><%= page.reviewsHeading %></h2>
+      <div class="slips">
+        <% testimonials.slice(0, 3).forEach(function (t, i) { %>
+        <figure class="paper-slip r<%= i %>" data-reveal style="--i:<%= i %>">
+          <figcaption><strong><%= t.name %></strong><span><%= t.context %></span><span aria-label="Rated <%= t.rating %> out of 5"><%= '★'.repeat(Math.max(1, Math.min(5, t.rating || 5))) %></span></figcaption>
+          <blockquote>&ldquo;<%= t.text %>&rdquo;</blockquote>
+          <% if (t.reply) { %><p class="slip-reply">Our reply: <%= t.reply %></p><% } %>
+        </figure>
+        <% }) %>
+        <figure class="paper-slip photo-slip" data-reveal style="--i:3"><img src="<%= photos[5].src %>" alt="<%= photos[5].alt %>" width="800" height="600" loading="lazy"><figcaption><a class="text-link" href="/leave-a-review/">Leave your own review</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <%- include('../../partials/faq', { faqHeading: page.faqHeading, faqs: page.faqs }) %>
+
+  <%# Close: a reply card lying on a green field. %>
+  <section class="reply" id="say-hi">
+    <div class="wrap grid">
+      <div class="reply-side"><figure class="photo" data-reveal><img src="<%= photos[3].src %>" alt="<%= photos[3].alt %>" width="1600" height="1200" loading="lazy"></figure><p data-reveal style="--i:1"><%= page.close.side %></p></div>
+      <div class="reply-card" data-reveal style="--i:1">
+        <h2><%= page.close.heading %></h2>
+        <p><%= page.close.text %></p>
+        <a class="btn btn-ink" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">Say hi on WhatsApp</a>
+        <p class="reply-alt">or use the <a class="text-link" href="/get-a-quote/">quote form</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>
+<script>
+(function () {
+  // Subject index: pointing at a name shows its topics in the frame.
+  var index = document.querySelector('[data-index]'), preview = document.querySelector('[data-preview]');
+  if (index && preview) {
+    var links = index.querySelectorAll('a[data-i]');
+    var show = function (a) {
+      links.forEach(function (l) { l.classList.toggle('dim', l !== a); });
+      preview.innerHTML = a.parentElement.querySelector('.index-topics').innerHTML;
+      preview.classList.remove('swap'); void preview.offsetWidth; preview.classList.add('swap');
+    };
+    links.forEach(function (a) { a.addEventListener('mouseenter', function () { show(a); }); a.addEventListener('focus', function () { show(a); }); });
+    index.addEventListener('mouseleave', function () { links.forEach(function (l) { l.classList.remove('dim'); }); });
+    if (links[0]) preview.innerHTML = links[0].parentElement.querySelector('.index-topics').innerHTML;
+  }
+  // Request slip: what you choose is printed on the receipt and written into the message.
+  var box = document.querySelector('[data-request]');
+  if (!box) return;
+  var num = box.getAttribute('data-wa'), send = document.querySelector('.r-send');
+  var q = function (s) { return box.querySelector(s); };
+  var out = function (k) { return document.querySelector('[data-r="' + k + '"]'); };
+  var due = q('[name=due]');
+  var d = new Date(Date.now() + 4 * 864e5); due.value = d.toISOString().slice(0, 10); due.min = new Date().toISOString().slice(0, 10);
+  function update() {
+    var subject = q('[name=subject]').value, kind = q('[name=kind]').value, when = due.value ? new Date(due.value + 'T17:00') : null;
+    var extras = Array.prototype.slice.call(box.querySelectorAll('.extras input:checked')).map(function (i) { return i.value; });
+    out('subject').textContent = subject; out('kind').textContent = kind;
+    var h = when ? (when - Date.now()) / 36e5 : null;
+    out('due').textContent = when ? when.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Pick a date';
+    out('pkg').textContent = h == null ? '' : h < 24 ? 'Rush, ask first' : h < 48 ? 'Premium, 24 hours' : h < 72 ? 'Standard, 48 hours' : 'Basic, 72 hours';
+    out('extras').innerHTML = '';
+    extras.forEach(function (e) { var p = document.createElement('p'); p.className = 'r-row'; var a = document.createElement('span'); a.textContent = e; var b = document.createElement('span'); b.textContent = 'added'; p.appendChild(a); p.appendChild(b); out('extras').appendChild(p); });
+    var text = 'Hi! I need help with a ' + subject + ' ' + kind.toLowerCase() + (when ? ', due ' + out('due').textContent : '') + '.' + (extras.length ? ' I would also like: ' + extras.join(', ').toLowerCase() + '.' : '');
+    send.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+  }
+  box.addEventListener('input', update); box.addEventListener('change', update); update();
+})();
+</script>
+</body>
+</html>

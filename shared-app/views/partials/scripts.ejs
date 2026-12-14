@@ -1,68 +1,34 @@
 <script>
-  (function () {
-    var toggle = document.getElementById('navToggle');
-    var nav = document.getElementById('siteNav');
-    if (toggle && nav) {
-      toggle.addEventListener('click', function () {
-        var open = nav.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    }
-    document.querySelectorAll('.nav-dropdown-toggle').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        btn.parentElement.classList.toggle('open');
-      });
+(function () {
+  var html = document.documentElement;
+  // Menu on small screens.
+  var toggle = document.querySelector('[data-menu-toggle]');
+  var menu = document.querySelector('[data-menu]');
+  if (toggle && menu) {
+    toggle.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('menu-open', open);
     });
-  })();
-
-  // Auto-advancing testimonial carousel — one review moves in after another,
-  // with dot navigation and a pause while the visitor is looking at it.
-  (function () {
-    document.querySelectorAll('[data-carousel]').forEach(function (root) {
-      var track = root.querySelector('.testimonial-track');
-      var slides = root.querySelectorAll('.testimonial-slide');
-      var dotsWrap = root.querySelector('.testimonial-dots');
-      if (!track || slides.length <= 1) return;
-
-      var current = 0;
-      var timer = null;
-
-      slides.forEach(function (_, i) {
-        var dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'testimonial-dot' + (i === 0 ? ' is-active' : '');
-        dot.setAttribute('aria-label', 'Show review ' + (i + 1) + ' of ' + slides.length);
-        dot.addEventListener('click', function () {
-          goTo(i);
-          restart();
-        });
-        dotsWrap.appendChild(dot);
-      });
-      var dots = dotsWrap.querySelectorAll('.testimonial-dot');
-
-      function goTo(index) {
-        current = (index + slides.length) % slides.length;
-        track.style.transform = 'translateX(-' + (current * 100) + '%)';
-        dots.forEach(function (dot, i) {
-          dot.classList.toggle('is-active', i === current);
-        });
-      }
-
-      function start() {
-        timer = setInterval(function () { goTo(current + 1); }, 5000);
-      }
-
-      function restart() {
-        clearInterval(timer);
-        start();
-      }
-
-      start();
-      root.addEventListener('mouseenter', function () { clearInterval(timer); });
-      root.addEventListener('mouseleave', start);
-      root.addEventListener('focusin', function () { clearInterval(timer); });
-      root.addEventListener('focusout', start);
+  }
+  // Load sequence, then section entrances as they come into view.
+  requestAnimationFrame(function () { requestAnimationFrame(function () { html.classList.add('loaded'); }); });
+  function fitNames() {
+    document.querySelectorAll('[data-fit]').forEach(function (el) {
+      var box = el.parentElement; el.style.fontSize = '';
+      var room = box.clientWidth, w = el.getBoundingClientRect().width;
+      if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w * 0.99) + 'px';
     });
-  })();
+  }
+  fitNames();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+  window.addEventListener('resize', fitNames);
+  var items = document.querySelectorAll('[data-reveal]');
+  if (!('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  items.forEach(function (el) { io.observe(el); });
+})();
 </script>
 <script src="/js/t.js?v=<%= assetVersion %>" defer></script>

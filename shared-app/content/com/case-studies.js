@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Case Studies | CS Assignment Help',
-  metaDescription: 'Real examples of computer science assignments we\'ve shipped — from machine learning pipelines to full-stack web apps.',
+  metaDescription: 'Real examples of computer science assignments we\'ve shipped, from machine learning pipelines to full-stack web apps.',
   hero: {
     headline: 'Recent Work',
     sub: 'A sample of the kind of assignments our developers ship every week. Details generalized to protect student privacy.',

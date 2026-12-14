@@ -1,36 +1,33 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: page.keywords, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: page.keywords || null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <%- include('../partials/hero', {
-    heroEyebrow: page.category,
-    heroHeadline: page.h1,
-    heroSub: page.intro,
-    ctaText: page.ctaText,
-    ctaSecondary: page.ctaSecondary,
-    ctaMessage: 'Hi! I need help with a ' + page.name + ' assignment.'
-  }) %>
-
-  <%- include('../partials/stats', { stats: page.stats }) %>
-
-  <%- include('../partials/subject-topics', { subjectPage: page }) %>
-
-  <%- include('../partials/why-choose-us', { whyChooseUs: page.whyChooseUs }) %>
-
-  <%- include('../partials/process', { process: page.process }) %>
-
-  <%- include('../partials/testimonials', { testimonial: page.testimonial }) %>
-
-  <%- include('../partials/faq', { faqIntro: page.faqIntro, faqs: page.faqs }) %>
-
-  <%- include('../partials/cta-banner', { cta: { headline: 'Ready to start your ' + page.name + ' assignment?', sub: 'Send your brief now and get a fast, fair quote.' } }) %>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.h1, sub: page.intro, photo: pagePhoto('subject', page.slug.length), actions: true }) %>
+<section class="section">
+  <div class="wrap grid topics">
+    <h2 class="topics-head" data-reveal>What we cover in <%= page.name %></h2>
+    <ul class="big-list topics-list"><% page.topics.forEach(function (t, i) { %><li data-reveal style="--i:<%= i % 5 %>"><%= t %></li><% }) %></ul>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="rows-head"><h2 data-reveal>Why students pick us</h2></div>
+    <div class="rows"><% page.whyChooseUs.forEach(function (w) { %><div class="row" data-reveal><h3><%= w.title %></h3><div class="body"><p><%= w.desc %></p></div></div><% }) %></div>
+  </div>
+</section>
+<section class="section steps-section">
+  <div class="wrap">
+    <h2 class="sr-only">How it works</h2>
+    <ol class="steps"><% page.process.forEach(function (p, i) { %><li data-reveal style="--i:<%= i %>"><h3><%= p.title %>.</h3><p><%= p.desc %></p></li><% }) %></ol>
+  </div>
+</section>
+<%- include('../partials/faq', { faqHeading: 'Questions about ' + page.name, faqs: page.faqs }) %>
+<%- include('../partials/cta-banner', { cta: { headline: 'Send your ' + page.name + ' brief', sub: 'A developer who works in ' + page.name + ' will reply with a price and a delivery date.' } }) %>
 </main>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>
 </body>

@@ -1,45 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: typeof keywordsList !== 'undefined' ? keywordsList : null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <h1><%= page.hero.headline %></h1>
-      <p class="hero-sub"><%= page.hero.sub %></p>
-    </div>
-  </section>
-
-  <section class="pricing-section">
-    <div class="container">
-      <%- include('../partials/pricing-table', { tiers: page.tiers }) %>
-    </div>
-  </section>
-
-  <section class="factors-section">
-    <div class="container two-col">
-      <div>
-        <h2 class="section-heading"><%= page.factorsIntro %></h2>
-        <ul class="check-list">
-          <% page.factors.forEach(function(f) { %><li><%= f %></li><% }) %>
-        </ul>
-      </div>
-      <div>
-        <h2 class="section-heading"><%= page.guaranteesIntro %></h2>
-        <ul class="check-list">
-          <% page.guarantees.forEach(function(g) { %><li><%= g %></li><% }) %>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <%- include('../partials/cta-banner', { cta: page.cta }) %>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.hero.headline, sub: page.hero.sub, photo: pagePhoto('pricing') }) %>
+<section class="section">
+  <div class="wrap"><%- include('../partials/compare', { tiers: page.tiers, heading: 'Packages' }) %></div>
+</section>
+<section class="section">
+  <div class="wrap grid two-lists">
+    <div class="list-a" data-reveal><h2><%= page.factorsIntro %></h2><ul class="plain"><% page.factors.forEach(function (f) { %><li><%= f %></li><% }) %></ul></div>
+    <div class="list-b" data-reveal style="--i:1"><h2><%= page.guaranteesIntro %></h2><ul class="plain"><% page.guarantees.forEach(function (g) { %><li><%= g %></li><% }) %></ul></div>
+  </div>
+</section>
+<%- include('../partials/cta-banner', { cta: page.cta }) %>
 </main>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>
 </body>

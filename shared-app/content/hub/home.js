@@ -1,53 +1,114 @@
+// Home page wording. Editable from the admin panel (Content → Home page).
+// Only claims we can stand behind: no invented figures or testimonials.
+
 module.exports = {
-  metaTitle: 'CS Assignment Help | Friendly Computer Science Tutors & Coders',
-  metaDescription: 'Friendly, reliable computer science assignment help. Python, Java, C++, AI/ML, web development and more — real people, original work, fast replies on WhatsApp.',
+  metaTitle: "CS Assignment Help | Friendly Computer Science Tutors & Coders",
+  metaDescription: "Friendly, reliable computer science assignment help. Python, Java, C++, AI/ML, web development and more, from real tutors who reply fast on WhatsApp.",
   hero: {
-    eyebrow: 'A friendlier way to get CS help',
-    headline: 'Your Go-To Hub for Computer Science Assignments',
-    sub: 'Stuck, behind, or just want a second pair of hands? We\'re a team of friendly tutors and developers who\'ll help you get your assignment done right.',
-    ctaText: 'Say Hi on WhatsApp',
-    ctaSecondary: 'Tell Us What You Need',
+    headline: "CS coursework help",
+    sub: "Tell us the subject and the deadline on WhatsApp. A tutor replies with a price, and helps you get it finished.",
+    ctaText: "Write your request",
+    folders: [
+      "Subjects",
+      "How it works",
+      "Your request",
+      "Questions",
+      "Say hi"
+    ]
   },
-  stats: [
-    { value: '2,100+', label: 'assignments completed' },
-    { value: '90+', label: 'friendly tutors' },
-    { value: '97%', label: 'on-time rate' },
-    { value: '800+', label: 'happy students' },
-  ],
-  categoriesIntro: 'Whatever you\'re studying, we\'ve probably helped with it before.',
-  categories: [
-    { name: 'Languages', items: ['Python', 'Java', 'C / C++', 'PHP & SQL', 'JavaScript', 'MATLAB'] },
-    { name: 'Web & Mobile', items: ['React', 'Node.js', 'Django/Flask', 'Android', 'Flutter'] },
-    { name: 'Data & AI', items: ['Machine Learning', 'Deep Learning', 'Data Science', 'NLP'] },
-    { name: 'Systems & Security', items: ['Databases', 'Networking', 'Cybersecurity', 'Cloud Computing'] },
-  ],
-  whyChooseUsIntro: 'Why students stick with us',
-  whyChooseUs: [
-    { title: 'Friendly, real people', desc: 'You\'ll always be talking to an actual person who knows the subject.' },
-    { title: '100% original work', desc: 'Written fresh for your assignment and checked before it reaches you.' },
-    { title: 'On time, every time', desc: 'We agree a delivery window upfront and stick to it.' },
-    { title: 'Prices that make sense', desc: 'Clear quotes with no hidden extras.' },
-    { title: 'Documentation, every single time', desc: 'You\'ll always get clear notes on what we did and why — no confusing code just dropped in your inbox.' },
-    { title: 'Plagiarism-checked, no exceptions', desc: 'We run every assignment through a plagiarism checker before sending it over, so you can submit it worry-free.' },
-    { title: 'Written by real people, not AI', desc: 'No copy-pasted AI content, ever — just real humans writing your assignment, and it\'ll come back clean on any AI checker too.' },
-  ],
-  processIntro: 'How it works',
-  process: [
-    { step: '1', title: 'Tell us what you need', desc: 'Assignment, rubric, and deadline — over WhatsApp, takes two minutes.' },
-    { step: '2', title: 'Get a friendly quote', desc: 'Clear price and timeline, usually within the hour.' },
-    { step: '3', title: 'We get to work', desc: 'A tutor who knows the subject writes, tests, and documents it.' },
-    { step: '4', title: 'You review it', desc: 'We walk you through it, free tweaks included.' },
-  ],
-  testimonialsIntro: 'What students say about us',
-  faqIntro: 'Quick answers before you say hi',
+  subjectsHeading: "Pick your subject",
+  trip: {
+    heading: "How it works",
+    intro: "Most requests go from first message to finished work in two or three days.",
+    groups: [
+      {
+        when: "Today",
+        rows: [
+          [
+            "Send the subject, brief and deadline",
+            "2 min"
+          ],
+          [
+            "Get a price and a delivery date",
+            "within the hour"
+          ]
+        ]
+      },
+      {
+        when: "Next",
+        rows: [
+          [
+            "A tutor who knows the topic does the work",
+            "24–72 h"
+          ],
+          [
+            "It is tested against your brief",
+            "included"
+          ]
+        ]
+      },
+      {
+        when: "Delivery",
+        rows: [
+          [
+            "Files, notes and a walkthrough on request",
+            "on the date"
+          ],
+          [
+            "Changes within the agreed scope",
+            "free"
+          ]
+        ]
+      }
+    ],
+    result: [
+      "Finished work you understand",
+      "2–3 days"
+    ]
+  },
+  request: {
+    heading: "Your request",
+    intro: "Choose what you need. The slip on the right becomes your WhatsApp message."
+  },
+  reviewsHeading: "From students",
+  faqHeading: "Questions",
+  close: {
+    heading: "Ready when you are",
+    text: "Send the brief now and get a price back today.",
+    side: "No sign-up, no payment until you have seen the price."
+  },
   faqs: [
-    { q: 'What can you actually help with?', a: 'Python, Java, C/C++, PHP & SQL, JavaScript, MATLAB, plus CS subjects like AI/ML, data science, web development, mobile development, networking, cybersecurity, and cloud computing. If it\'s CS-related, just ask.' },
-    { q: 'Who\'s actually doing the work?', a: 'Real tutors and developers who know the subject well — matched to your specific assignment, not a random pool.' },
-    { q: 'Is this okay to use for coursework?', a: 'We provide tutoring support and reference solutions to help you learn and finish your work. We always include explanations so you understand what was done — how you use it from there is up to you.' },
-    { q: 'How fast is delivery?', a: 'Usually 24–72 hours depending on the assignment. Tight deadline? Just say so upfront and we\'ll see what\'s possible.' },
-    { q: 'What if I need something changed?', a: 'Just ask — revisions are included at no extra cost until you\'re happy.' },
-    { q: 'Is my information private?', a: 'Completely. Your details and assignment stay between you and us, always.' },
-    { q: 'How do I pay?', a: 'We\'ll sort payment out over WhatsApp once you\'re happy with the quote.' },
-    { q: 'Can you handle a last-minute deadline?', a: 'Often, yes — message us your deadline and we\'ll tell you straight away if it\'s doable.' },
-  ],
+    {
+      q: "What can you actually help with?",
+      a: "Python, Java, C/C++, PHP & SQL, JavaScript, MATLAB, plus CS subjects like AI/ML, data science, web development, mobile development, networking, cybersecurity, and cloud computing. If it's CS-related, just ask."
+    },
+    {
+      q: "Who's actually doing the work?",
+      a: "Real tutors and developers who know the subject well, matched to your specific assignment, not a random pool."
+    },
+    {
+      q: "Is this okay to use for coursework?",
+      a: "We provide tutoring support and reference solutions to help you learn and finish your work. We always include explanations so you understand what was done, how you use it from there is up to you."
+    },
+    {
+      q: "How fast is delivery?",
+      a: "Usually 24–72 hours depending on the assignment. Tight deadline? Just say so upfront and we'll see what's possible."
+    },
+    {
+      q: "What if I need something changed?",
+      a: "Just ask, revisions are included at no extra cost until you're happy."
+    },
+    {
+      q: "Is my information private?",
+      a: "Completely. Your details and assignment stay between you and us, always."
+    },
+    {
+      q: "How do I pay?",
+      a: "We'll sort payment out over WhatsApp once you're happy with the quote."
+    },
+    {
+      q: "Can you handle a last-minute deadline?",
+      a: "Often, yes, message us your deadline and we'll tell you straight away if it's doable."
+    }
+  ]
 };

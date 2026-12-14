@@ -1,44 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: typeof keywordsList !== 'undefined' ? keywordsList : null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <h1><%= page.hero.headline %></h1>
-      <p class="hero-sub"><%= page.hero.sub %></p>
-    </div>
-  </section>
-
-  <section class="story-section">
-    <div class="container story-content">
-      <% page.story.forEach(function(p) { %><p><%= p %></p><% }) %>
-    </div>
-  </section>
-
-  <%- include('../partials/stats', { stats: page.stats }) %>
-
-  <section class="values-section">
-    <div class="container">
-      <h2 class="section-heading">What We Stand For</h2>
-      <div class="why-grid">
-        <% page.values.forEach(function(v) { %>
-          <div class="why-card">
-            <h3><%= v.title %></h3>
-            <p><%= v.desc %></p>
-          </div>
-        <% }) %>
-      </div>
-    </div>
-  </section>
-
-  <%- include('../partials/cta-banner', { cta: page.cta }) %>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.hero.headline, sub: page.hero.sub, photo: pagePhoto('about') }) %>
+<section class="section">
+  <div class="wrap grid story">
+    <div class="story-text"><% page.story.forEach(function (p, i) { %><p data-reveal style="--i:<%= i %>"><%= p %></p><% }) %></div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="rows-head"><h2 data-reveal>What we hold to</h2></div>
+    <div class="rows"><% page.values.forEach(function (v) { %><div class="row" data-reveal><h3><%= v.title %></h3><div class="body"><p><%= v.desc %></p></div></div><% }) %></div>
+  </div>
+</section>
+<%- include('../partials/cta-banner', { cta: page.cta }) %>
 </main>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>
 </body>

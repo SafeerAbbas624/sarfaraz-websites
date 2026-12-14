@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: null, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %> site-tech home">
+<%- include('../../partials/header') %>
+<main id="main">
+
+  <%# First screen: a two-by-two board of tiles. %>
+  <section class="board" aria-label="Introduction">
+    <div class="tile tile-name">
+      <h1 class="board-title"><span class="mask-line"><span><%= page.hero.headline %></span></span></h1>
+      <p class="board-sub" data-reveal style="--i:2"><%= page.hero.sub %></p>
+      <a class="btn" data-reveal style="--i:3" href="/get-a-quote/"><%= page.hero.ctaText %></a>
+    </div>
+    <figure class="tile tile-photo shutter"><img src="<%= photos[0].src %>" alt="<%= photos[0].alt %>" width="1600" height="1200" fetchpriority="high"></figure>
+    <figure class="tile tile-photo"><img src="<%= photos[1].src %>" alt="<%= photos[1].alt %>" width="1600" height="1200"></figure>
+    <div class="tile-pair">
+      <p class="tile tile-dark"><%= page.hero.tileDark %></p>
+      <p class="tile tile-accent"><%= page.hero.tileAccent %></p>
+    </div>
+  </section>
+
+  <%# Subjects: a deck of cards in three tones, scrolled sideways. %>
+  <section class="section deck-section" id="subjects">
+    <div class="wrap">
+      <div class="deck-head"><h2 data-reveal><%= page.subjectsHeading %></h2><p data-reveal style="--i:1"><%= page.subjectsNote %> Scroll the cards sideways, or pick from the <a class="text-link" href="#site-menu" data-menu-open>full list</a>.</p></div>
+    </div>
+    <ul class="deck" tabindex="0" aria-label="Subjects">
+      <% subjects.forEach(function (s, i) { %>
+      <li class="card tone-<%= i % 3 %>">
+        <h3><a href="/<%= s.slug %>/"><%= s.name %></a></h3>
+        <p><%= s.topics.slice(0, 3).map(function (t) { return t.split(':')[0]; }).join(', ') %>.</p>
+        <p class="card-foot"><span><%= s.category === 'Programming Language' ? 'Language' : 'Subject' %></span><a href="/<%= s.slug %>/">Topics we cover</a></p>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <%# Method: many requirements in, one understood answer out. %>
+  <section class="section method field-red" id="how">
+    <div class="wrap">
+      <div class="method-head"><h2 data-reveal><%= page.method.heading %></h2><p data-reveal style="--i:1"><%= page.method.intro %></p></div>
+      <svg class="method-art" viewBox="0 0 1200 260" role="img" aria-label="Scattered squares are drawn into a narrow band and come out in tidy rows" data-reveal style="--i:2">
+        <g class="scatter"></g><g class="ribbon"></g><g class="rows"></g>
+      </svg>
+      <ol class="method-parts">
+        <% page.method.parts.forEach(function (p, i) { %><li data-reveal style="--i:<%= i %>"><h3><%= p.name %></h3><p><%= p.text %></p></li><% }) %>
+      </ol>
+    </div>
+  </section>
+
+  <%# What you receive: a tall picture and an offset list. %>
+  <section class="section receive" id="receive">
+    <div class="wrap grid">
+      <figure class="photo receive-photo" data-reveal><img src="<%= photos[4].src %>" alt="<%= photos[4].alt %>" width="1600" height="2137" loading="lazy"></figure>
+      <div class="receive-text">
+        <h2 data-reveal><%= page.receive.heading %></h2>
+        <ul class="receive-list"><% page.receive.items.forEach(function (it, i) { %><li data-reveal style="--i:<%= i %>"><%= it %></li><% }) %></ul>
+      </div>
+      <figure class="photo receive-small" data-reveal style="--i:2"><img src="<%= photos[2].src %>" alt="<%= photos[2].alt %>" width="800" height="600" loading="lazy"><figcaption><%= photos[2].alt %></figcaption></figure>
+    </div>
+  </section>
+
+  <%- include('../../partials/reviews', { testimonials: testimonials, reviewsHeading: 'From students' }) %>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <%- include('../../partials/compare', { tiers: tiers, heading: page.pricingHeading }) %>
+      <p class="after-table" data-reveal>Every brief is priced on its own: subject, length and deadline. <a class="text-link" href="/pricing/">How pricing works</a></p>
+    </div>
+  </section>
+
+  <%# Questions: one band per question, answers always visible. %>
+  <section class="bands" id="questions">
+    <div class="band band-head"><div class="wrap"><h2><%= page.faqHeading %></h2></div></div>
+    <% page.faqs.forEach(function (f, i) { %>
+    <div class="band band-<%= i % 2 %>"><div class="wrap grid"><h3 data-reveal><%= f.q %></h3><p data-reveal style="--i:1"><%= f.a %></p></div></div>
+    <% }) %>
+  </section>
+
+  <%# Close: three photographs, then a field with one underlined phrase. %>
+  <section class="close-strip" aria-labelledby="close-h">
+    <div class="three">
+      <% [photos[3], photos[5], photos[1]].forEach(function (p) { %><figure class="photo"><img src="<%= p.src %>" alt="<%= p.alt %>" width="800" height="600" loading="lazy"></figure><% }) %>
+    </div>
+    <div class="close-field">
+      <div class="wrap grid">
+        <h2 id="close-h" class="close-head" data-reveal><a href="/get-a-quote/"><%= page.close.linkText %></a></h2>
+        <p class="close-text" data-reveal style="--i:1"><%= page.close.text.replace(page.close.linkText, '').replace(/^[\s,]+/, '').replace(/^./, function (c) { return c.toUpperCase(); }) %></p>
+        <p class="close-after" data-reveal style="--i:1"><%= page.close.after %> Or write on <a class="text-link" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a>.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>
+<script>
+(function () {
+  // The method diagram: squares scattered, drawn into a band, then set in rows.
+  var svg = document.querySelector('.method-art');
+  if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg', s = 12, seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function sq(g, x, y, cls) { var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', s); r.setAttribute('height', s); r.setAttribute('class', cls); g.appendChild(r); }
+  var g1 = svg.querySelector('.scatter'), g2 = svg.querySelector('.ribbon'), g3 = svg.querySelector('.rows');
+  for (var i = 0; i < 54; i++) sq(g1, 10 + rnd() * 360, 10 + rnd() * 236, rnd() > .5 ? 'a' : 'b');
+  for (var c = 0; c < 24; c++) for (var r = 0; r < 3; r++) sq(g2, 420 + c * 15, 108 + r * 15, 'b');
+  for (var c2 = 0; c2 < 12; c2++) for (var r2 = 0; r2 < 6; r2++) sq(g3, 860 + c2 * 28, 46 + r2 * 30, 'c');
+  // Open the menu from the "full list" link.
+  var open = document.querySelector('[data-menu-open]'), toggle = document.querySelector('[data-menu-toggle]');
+  if (open && toggle) open.addEventListener('click', function (e) { e.preventDefault(); toggle.click(); window.scrollTo({ top: 0 }); });
+})();
+</script>
+</body>
+</html>

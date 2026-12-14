@@ -1,36 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, jsonLd: jsonLd }) %>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: typeof keywordsList !== 'undefined' ? keywordsList : null, jsonLd: jsonLd }) %>
 </head>
-<body class="theme-<%= site.theme %>">
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
 <%- include('../partials/header') %>
-
-<main>
-  <section class="page-hero">
-    <div class="container">
-      <h1><%= page.hero.headline %></h1>
-      <p class="hero-sub"><%= page.hero.sub %></p>
-    </div>
-  </section>
-
-  <section class="services-section">
-    <div class="container services-grid">
-      <% page.services.forEach(function(s) { %>
-        <div class="service-card">
-          <h3><%= s.title %></h3>
-          <p><%= s.desc %></p>
-          <ul>
-            <% s.bullets.forEach(function(b) { %><li><%= b %></li><% }) %>
-          </ul>
-        </div>
-      <% }) %>
-    </div>
-  </section>
-
-  <%- include('../partials/cta-banner', { cta: page.cta }) %>
+<main id="main">
+<%- include('../partials/page-head', { headline: page.hero.headline, sub: page.hero.sub, photo: pagePhoto('services'), actions: true }) %>
+<section class="section">
+  <div class="wrap rows">
+    <% page.services.forEach(function (s) { %>
+    <div class="row" data-reveal><h3><%= s.title %></h3><div class="body"><p><%= s.desc %></p><ul class="bullets"><% s.bullets.forEach(function (b) { %><li><%= b %></li><% }) %></ul></div></div>
+    <% }) %>
+  </div>
+</section>
+<%- include('../partials/cta-banner', { cta: page.cta }) %>
 </main>
-
 <%- include('../partials/footer') %>
 <%- include('../partials/scripts') %>
 </body>

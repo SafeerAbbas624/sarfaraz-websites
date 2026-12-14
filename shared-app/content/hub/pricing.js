@@ -33,9 +33,9 @@ module.exports = {
   ],
   factorsIntro: 'What changes the price',
   factors: [
-    'How soon you need it — 24 to 72 hours',
+    'How soon you need it, 24 to 72 hours',
     'How big or complex the assignment is',
-    'The subject — everyday topics vs. niche/advanced ones',
+    'The subject, everyday topics vs. niche/advanced ones',
     'How much support you want along the way',
     'What format you need it delivered in',
   ],
@@ -43,7 +43,7 @@ module.exports = {
   guarantees: [
     'Original work, written just for your assignment',
     'Free revisions until you\'re happy with it',
-    'Delivered by the time we agree — not "we\'ll try"',
+    'Delivered by the time we agree, not "we\'ll try"',
     'Your details kept completely private'],
-  cta: { headline: 'Want an exact price?', sub: 'Send your assignment over on WhatsApp and we\'ll quote it properly — no guesswork.' },
+  cta: { headline: 'Want an exact price?', sub: 'Send your assignment over on WhatsApp and we\'ll quote it properly, no guesswork.' },
 };

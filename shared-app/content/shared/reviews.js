@@ -99,8 +99,8 @@ async function getHomeTestimonials(site, seedTestimonials) {
       .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt))
       .map((r) => ({ name: r.name || 'Anonymous', context: r.course || 'Verified Student', text: r.review, rating: r.rating }));
   }
-  const seed = (seedTestimonials || []).map((t) => ({ rating: 5, ...t }));
-  return submitted.concat(seed);
+  // Only real, approved reviews are shown. (Sample testimonials were removed.)
+  return submitted;
 }
 
 module.exports = { readReviews, addReview, countReviews, importLegacyReviews, getHomeTestimonials, MAX_STORED_REVIEWS };

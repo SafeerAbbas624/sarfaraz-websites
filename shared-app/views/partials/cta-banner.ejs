@@ -1,12 +1,11 @@
-<section class="cta-banner">
-  <div class="container cta-banner-inner">
-    <div>
-      <h2><%= cta.headline %></h2>
-      <p><%= cta.sub %></p>
-    </div>
-    <div class="cta-banner-actions">
-      <a class="btn btn-primary btn-lg" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener"><%= site.contact.whatsappDisplay ? 'Chat on WhatsApp' : 'Contact Us' %></a>
-      <a class="btn btn-outline btn-lg" href="/get-a-quote/">Get a Quote</a>
+<%# Closing field. Args: cta { headline, sub } %>
+<section class="close field">
+  <div class="wrap">
+    <h2 data-reveal><%= cta.headline %></h2>
+    <p data-reveal style="--i:1"><%= cta.sub %></p>
+    <div class="actions" data-reveal style="--i:2">
+      <a class="btn" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">Message us on WhatsApp</a>
+      <a class="text-link" href="/get-a-quote/">Use the quote form</a>
     </div>
   </div>
 </section>

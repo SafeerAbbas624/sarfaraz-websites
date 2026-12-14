@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Academic Services | CS Assignment Help',
-  metaDescription: 'A full range of academic computer science support — from focused exercises to complete capstone projects — prepared by subject-matched tutors.',
+  metaDescription: 'A full range of academic computer science support, from focused exercises to complete capstone projects, prepared by subject-matched tutors.',
   hero: {
     headline: 'Our Academic Services',
     sub: 'Each service is delivered by a tutor matched to your discipline, with rigorous documentation accompanying every submission.',
@@ -33,7 +33,7 @@ module.exports = {
     },
     {
       title: 'Cybersecurity & Ethical Hacking',
-      desc: 'Laboratory-based security assignments — vulnerability assessment, secure coding, and formal reporting, strictly within academic scope.',
+      desc: 'Laboratory-based security assignments, vulnerability assessment, secure coding, and formal reporting, strictly within academic scope.',
       bullets: ['OWASP-aligned analysis', 'Formal reporting and remediation notes', 'Lab-environment scope only'],
     },
     {

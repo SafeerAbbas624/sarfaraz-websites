@@ -1,0 +1,10 @@
+<header class="top wrap">
+  <a class="wordmark" href="/" aria-label="<%= site.brandName %>, home"><%= site.brandName %></a>
+  <nav class="top-links" aria-label="Main">
+    <a href="/pricing/" class="<%= currentPath === '/pricing/' ? 'on' : '' %>">Pricing</a>
+    <a href="/samples/" class="<%= currentPath === '/samples/' ? 'on' : '' %>">Samples</a>
+    <a href="/get-a-quote/" class="<%= currentPath === '/get-a-quote/' ? 'on' : '' %>">Get a quote</a>
+    <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-menu">Menu</button>
+  </nav>
+</header>
+<%- include('../../partials/menu') %>

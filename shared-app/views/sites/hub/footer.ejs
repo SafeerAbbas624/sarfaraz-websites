@@ -1,0 +1,19 @@
+<footer class="foot">
+  <div class="wrap">
+    <div class="postcard">
+      <div class="pc-left">
+        <p class="pc-sign">Speak soon,</p>
+        <p>Send us the brief whenever you are ready. A tutor reads it, replies with a price and a delivery date, and nothing starts until you agree.</p>
+        <div class="foot-grid"><%- include('../../partials/footer-links') %></div>
+      </div>
+      <div class="pc-right">
+        <figure class="stamp"><img src="/img/archive/keypunch-deck-cobol.jpg" alt="" width="88" height="117" loading="lazy"></figure>
+        <a href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp <%= site.contact.whatsappDisplay %></a>
+        <a href="<%= site.contact.mailto %>" data-track="email_click"><%= site.contact.email %></a>
+        <a href="/get-a-quote/">The quote form</a>
+        <a href="/leave-a-review/">Leave a review</a>
+      </div>
+      <p class="pc-imprint">&copy; <%= new Date().getFullYear() %> <%= site.brandName %> · myassignmentshub.com · Archive photographs under Creative Commons, see <a href="/photo-credits/">photo credits</a>.</p>
+    </div>
+  </div>
+</footer>

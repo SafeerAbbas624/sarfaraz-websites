@@ -1,0 +1,21 @@
+<%# Full menu, opened by the "Menu" button in each site's header. %>
+<div class="menu" id="site-menu" data-menu>
+  <div class="wrap menu-inner">
+    <nav class="menu-main" aria-label="Pages">
+      <a href="/">Home</a>
+      <a href="/services/">Services</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/samples/">Samples</a>
+      <a href="/case-studies/">Case studies</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/get-a-quote/">Get a quote</a>
+    </nav>
+    <nav class="menu-subjects" aria-label="Subjects">
+      <p class="menu-label">Subjects and languages</p>
+      <ul>
+        <% navSubjects.forEach(function (s) { %><li><a href="/<%= s.slug %>/"><%= s.name %></a></li><% }) %>
+      </ul>
+    </nav>
+  </div>
+</div>

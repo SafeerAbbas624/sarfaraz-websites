@@ -5,6 +5,8 @@ const content = require('../lib/content');
 
 const { organizationSchema, faqPageSchema, breadcrumbSchema, reviewSchema, aggregateRatingSchema } = require('../content/shared/schema');
 const { getHomeTestimonials } = require('../content/shared/reviews');
+const subjects = require('../content/shared/subjects');
+const photos = require('../content/shared/photos');
 
 // Page content for this site: the admin's saved version if there is one,
 // otherwise the default wording in content/<site>/.
@@ -22,21 +24,34 @@ router.get('/', async (req, res, next) => {
   const page = c.home;
   let testimonials;
   try {
-    testimonials = await getHomeTestimonials(site, c.voice.testimonials);
+    testimonials = await getHomeTestimonials(site);
   } catch (err) {
     return next(err);
   }
-  res.render('pages/home', {
+  const subjectPages = content.subjectPages(site.key);
+  res.render(`sites/${site.key}/home`, {
     page,
     testimonials,
+    subjects: subjects.map((s) => ({ ...s, page: subjectPages[s.slug] })),
+    tiers: c.pricing.tiers,
+    photos: photos.setFor(site.key),
     jsonLd: [
-      organizationSchema(site, {
+      organizationSchema(site, testimonials.length ? {
         aggregateRating: aggregateRatingSchema(testimonials),
         reviews: testimonials.map(reviewSchema),
-      }),
+      } : {}),
       faqPageSchema(page.faqs),
       breadcrumbSchema(site, [{ name: 'Home', path: '/' }]),
     ],
+  });
+});
+
+router.get('/photo-credits/', (req, res) => {
+  const site = res.locals.site;
+  res.render('pages/photo-credits', {
+    page: { metaTitle: `Photo credits | ${site.brandName}`, metaDescription: 'Sources and licences of the archive photographs used on this site.' },
+    list: Object.values(photos.credits),
+    jsonLd: [],
   });
 });
 

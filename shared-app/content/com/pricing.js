@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Pricing | CS Assignment Help',
-  metaDescription: 'Transparent pricing for computer science assignment help. Three simple packages — see delivery time, revisions, and what\'s included before you commit.',
+  metaDescription: 'Transparent pricing for computer science assignment help. Three simple packages, see delivery time, revisions, and what\'s included before you commit.',
   hero: {
     headline: 'Simple, Fair Pricing',
     sub: 'No hidden fees. Get a custom quote in minutes, or use the packages below as a baseline.',
@@ -16,7 +16,7 @@ module.exports = {
     },
     {
       name: 'Standard',
-      tagline: 'Most popular — balanced speed and support',
+      tagline: 'Most popular, balanced speed and support',
       delivery: '48-hour delivery',
       revisions: '2 revisions included',
       features: ['Screenshots & diagrams included', 'Priority support access', 'Multiple file formats (PDF, DOCX, source)'],
@@ -33,9 +33,9 @@ module.exports = {
   ],
   factorsIntro: 'What affects your price',
   factors: [
-    'Delivery speed — 24 to 72 hours',
+    'Delivery speed, 24 to 72 hours',
     'Assignment complexity and length',
-    'Subject matter — standard vs. niche/advanced topics',
+    'Subject matter, standard vs. niche/advanced topics',
     'Support level needed',
     'Deliverable formats requested',
   ],
@@ -43,8 +43,8 @@ module.exports = {
   guarantees: [
     '100% original code, written for your specific brief',
     'Revisions until you\'re satisfied, within agreed scope',
-    'Delivery on the timeline we confirm — not "best effort"',
+    'Delivery on the timeline we confirm, not "best effort"',
     'Full confidentiality on your identity and coursework',
   ],
-  cta: { headline: 'Get an exact quote in minutes', sub: 'Send your brief on WhatsApp and we\'ll price it precisely — no guessing from a table.' },
+  cta: { headline: 'Get an exact quote in minutes', sub: 'Send your brief on WhatsApp and we\'ll price it precisely, no guessing from a table.' },
 };

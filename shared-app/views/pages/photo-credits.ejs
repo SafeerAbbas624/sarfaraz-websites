@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<%- include('../partials/head', { pageTitle: page.metaTitle, pageDescription: page.metaDescription, keywords: typeof keywordsList !== 'undefined' ? keywordsList : null, jsonLd: jsonLd }) %>
+</head>
+<body class="theme-<%= site.theme %> site-<%= site.key %> inner">
+<%- include('../partials/header') %>
+<main id="main">
+<%- include('../partials/page-head', { headline: 'Photo credits', sub: 'The archive photographs on this site come from open collections such as Wikimedia Commons. They show the history of computing and university libraries, not our team or our clients. Each is used under the licence named below.' }) %>
+<section class="section">
+  <div class="wrap"><ul class="credits"><% list.forEach(function (c) { %><li><a class="text-link" href="<%= c.page %>" rel="noopener">&ldquo;<%= c.title %>&rdquo;</a> by <%= c.creator %>, <a href="<%= c.licenseUrl %>" rel="license noopener"><%= c.license %></a><% if (c.via) { %>, via <%= c.via %><% } %>.</li><% }) %></ul></div>
+</section>
+</main>
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>
+</body>
+</html>

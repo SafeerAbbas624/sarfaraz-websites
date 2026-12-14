@@ -1,6 +1,6 @@
 module.exports = {
   metaTitle: 'Services | CS Assignment Help',
-  metaDescription: 'From single functions to full capstone builds — see everything our developers can ship for your computer science coursework.',
+  metaDescription: 'From single functions to full capstone builds, see everything our developers can ship for your computer science coursework.',
   hero: {
     headline: 'What We Build',
     sub: 'Every service below is delivered by a developer matched to your topic, with clean code and real documentation attached.',
@@ -8,7 +8,7 @@ module.exports = {
   services: [
     {
       title: 'Programming Assignments',
-      desc: 'Language-specific assignments across Python, Java, C/C++, PHP, JavaScript, and MATLAB — from single-function exercises to multi-file projects.',
+      desc: 'Language-specific assignments across Python, Java, C/C++, PHP, JavaScript, and MATLAB, from single-function exercises to multi-file projects.',
       bullets: ['Clean, commented code', 'Matched to your course syllabus', 'Runs first try, tested before delivery'],
     },
     {
@@ -23,7 +23,7 @@ module.exports = {
     },
     {
       title: 'Web & Mobile Development',
-      desc: 'Full-stack builds — front-end, back-end, and database — plus native and cross-platform mobile apps.',
+      desc: 'Full-stack builds, front-end, back-end, and database, plus native and cross-platform mobile apps.',
       bullets: ['React, Node.js, Django/Flask', 'Android, Flutter builds', 'Working demo included'],
     },
     {
@@ -33,7 +33,7 @@ module.exports = {
     },
     {
       title: 'Cybersecurity & Ethical Hacking',
-      desc: 'Lab-based security assignments — vulnerability scanning, secure coding, and reporting, all within academic/lab scope.',
+      desc: 'Lab-based security assignments, vulnerability scanning, secure coding, and reporting, all within academic/lab scope.',
       bullets: ['OWASP-aligned write-ups', 'Reporting & remediation docs', 'Lab-environment only'],
     },
     {

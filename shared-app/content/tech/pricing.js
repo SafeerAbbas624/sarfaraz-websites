@@ -33,9 +33,9 @@ module.exports = {
   ],
   factorsIntro: 'Factors considered in your quotation',
   factors: [
-    'Delivery timeframe — 24 to 72 hours',
+    'Delivery timeframe, 24 to 72 hours',
     'Scope and complexity of the assignment',
-    'Discipline — standard or specialist subject matter',
+    'Discipline, standard or specialist subject matter',
     'Level of support required',
     'Requested deliverable formats',
   ],
