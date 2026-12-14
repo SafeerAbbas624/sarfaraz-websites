@@ -15,9 +15,12 @@
   requestAnimationFrame(function () { requestAnimationFrame(function () { html.classList.add('loaded'); }); });
   function fitNames() {
     document.querySelectorAll('[data-fit]').forEach(function (el) {
-      var box = el.parentElement; el.style.fontSize = '';
-      var room = box.clientWidth, w = el.getBoundingClientRect().width;
-      if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w * 0.99) + 'px';
+      el.style.fontSize = '';
+      var box = el.parentElement, cs = getComputedStyle(box);
+      var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var r = document.createRange(); r.selectNodeContents(el);
+      var w = r.getBoundingClientRect().width;
+      if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w * 0.98) + 'px';
     });
   }
   fitNames();

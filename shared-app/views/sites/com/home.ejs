@@ -11,8 +11,8 @@
   <section class="hero">
     <div class="wrap hero-inner">
       <h1 class="statement">
-        <span class="mask-line l1"><span style="--i:0"><%= page.hero.lines[0] %></span></span>
-        <span class="mask-line l2"><span style="--i:1"><%= page.hero.lines[1] %></span></span>
+        <span class="mask-line l1"><span data-fit style="--i:0"><%= page.hero.lines[0] %></span></span>
+        <span class="mask-line l2"><span data-fit style="--i:1"><%= page.hero.lines[1] %></span></span>
       </h1>
       <div class="hero-foot">
         <p class="hero-sub"><%= page.hero.sub %></p>
@@ -119,7 +119,7 @@
   <%# The close: a question at both edges and two ways to answer it. %>
   <section class="ask" id="contact">
     <div class="wrap ask-inner">
-      <h2 class="ask-q"><span class="mask-line"><span><%= page.close.lines[0] %></span></span><span class="mask-line"><span style="--i:1"><%= page.close.lines[1] %></span></span></h2>
+      <h2 class="ask-q"><span class="mask-line"><span data-fit><%= page.close.lines[0] %></span></span><span class="mask-line"><span data-fit style="--i:1"><%= page.close.lines[1] %></span></span></h2>
       <div class="ask-row" data-reveal>
         <a class="btn" href="<%= site.contact.whatsappLink('Hi! I need help with a CS assignment.') %>" target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a>
         <span class="or">or</span>
